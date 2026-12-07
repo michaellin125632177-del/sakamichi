@@ -4976,10 +4976,11 @@ function centerScroll(el){
 // 格式：songs[團][單曲編號] = [{t:曲名, tr:曲序, gen:'3期生', r:[[後排…],…,[前排…]] 或 m:[成員…], c:[center], ly/mu/ar:詞曲編}]
 let SONGS={};
 let SONGS_EXTRA={};          // 收在專輯裡的期別曲（沒有對應的單曲）
+let SONGS_TITLES={};         // 表題曲的詞曲編：SONGS_TITLES[團][單曲編號]={ly,mu,ar}
 let songsReady=false;
 function loadSongs(){
   return fetch('songs.json').then(r=>r.ok?r.json():Promise.reject(new Error(r.status)))
-    .then(j=>{SONGS=(j&&j.songs)||{};SONGS_EXTRA=(j&&j.extra)||{};songsReady=true;renderAll();
+    .then(j=>{SONGS=(j&&j.songs)||{};SONGS_EXTRA=(j&&j.extra)||{};SONGS_TITLES=(j&&j.titles)||{};songsReady=true;renderAll();
       if(memberPanelOpen&&mpState.g&&mpState.name)openMemberPanel(mpState.g,mpState.name);
       if(document.getElementById('genSongModal').classList.contains('open'))refreshGenSongs();})
     .catch(()=>{songsReady=true;});
@@ -5032,6 +5033,7 @@ function cwVisible(g,d){
   return cwSongsOf(g,d.num).filter(e=>
     !(ut&&songKey(e.t)===ut)&&!(us&&cwMembers(e).slice().sort().join('|')===us));
 }
+function titleCredit(g,num){return cwCredit(((SONGS_TITLES[g]||{})[num])||{});}
 function cwCredit(e){
   return [e.ly&&('作詞 '+e.ly),e.mu&&('作曲 '+e.mu),e.ar&&('編曲 '+e.ar)].filter(Boolean).join('　');
 }
@@ -5051,7 +5053,12 @@ function buildFormationBlock(d,g,opt,meta){
   const box=document.createElement('div'); box.className='fm-box';
   const alt=underEntry(g,d);
   const cws=cwVisible(g,d);
-  if(!alt&&!cws.length){box.appendChild(buildFormation(d,g,opt));return box;}
+  if(!alt&&!cws.length){
+    const tc=titleCredit(g,d.num);
+    if(tc)box.appendChild(elWith('div','fm-credit',tc));
+    box.appendChild(buildFormation(d,g,opt));
+    return box;
+  }
   const bar=document.createElement('div'); bar.className='fm-bar';
   const song=document.createElement('span'); song.className='fm-song';
   const sel=document.createElement('select');
@@ -5095,6 +5102,7 @@ function buildFormationBlock(d,g,opt,meta){
     } else {
       host.appendChild(buildFormation(d,g,opt));
       song.textContent='';
+      credit.textContent=titleCredit(g,d.num);
     }
     credit.style.display=credit.textContent?'':'none';
     if(meta)meta.textContent='📅 '+d.date+'・'+n+'名'+(c.length?'　★ '+c.join('、'):'');

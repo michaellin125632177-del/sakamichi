@@ -20,11 +20,16 @@ const S=suite('收錄曲與期別曲');
       if(e.r&&!e.r.every(r=>Array.isArray(r)&&r.length))bad.push(g+num+e.t+':empty row');
       if(!getBase(g).some(d=>d.num===+num))bad.push(g+num+':no such single');
     })));
-    return {ready:songsReady,n,groups:Object.keys(SONGS),bad:bad.slice(0,5)};
+    const tn=Object.keys(SONGS_TITLES).reduce((a,g)=>a+Object.keys(SONGS_TITLES[g]).length,0);
+    Object.keys(SONGS_TITLES).forEach(g=>Object.keys(SONGS_TITLES[g]).forEach(num=>{
+      if(!getBase(g).some(d=>d.num===+num))bad.push('title '+g+num+':no such single');
+      if(!SONGS_TITLES[g][num].mu)bad.push('title '+g+num+':no composer');}));
+    return {ready:songsReady,n,tn,groups:Object.keys(SONGS),bad:bad.slice(0,5)};
   });
   S.chk('songs.json 載入完成', R.ready);
   S.chk('songs.json 有資料', R.n>50, R.n+' 首 / '+R.groups.join(','));
   S.chk('每首都有曲名與成員、對得到單曲', R.bad.length===0, R.bad.join(' / '));
+  S.chk('表題曲詞曲編有資料', R.tn>70, R.tn+' 張');
 
   // ── 注入固定的假資料（日向坂第17張：有 Under 曲「Empty」）──
   const F=await p.evaluate(()=>{
@@ -33,6 +38,7 @@ const S=suite('收錄曲與期別曲');
     const under=[].concat.apply([],alt.rows);
     const front=d.rows[d.rows.length-1];
     SONGS_EXTRA={};
+    SONGS_TITLES={hinata:{17:{ly:'表題作詞',mu:'表題作曲',ar:'表題編曲'}},nogi:{43:{ly:'乃木作詞',mu:'乃木作曲'}}};
     SONGS={hinata:{17:[
       {t:'テスト曲A',tr:2,r:[under.slice(0,3),front.slice(0,2)],c:[front[0]],ly:'作詞者',mu:'作曲者',ar:'編曲者'},
       {t:'テスト期別曲',tr:3,gen:'4期生',m:under.slice(0,4)},
@@ -69,7 +75,15 @@ const S=suite('收錄曲與期別曲');
   S.chk('期別曲在選單上標出期別', C.opts.some(o=>o==='♪ 〔4期〕テスト期別曲 4名'), C.opts.join(' | '));
   S.chk('曲名寫法不同的 Under 曲不重複列', !C.opts.some(o=>o.includes('Ｅｍｐｔｙ')), C.opts.join(' | '));
   S.chk('成員跟 Under 曲完全一樣的也不重複列', !C.opts.some(o=>o.includes('寫法不同的Under')), C.opts.join(' | '));
-  S.chk('預設顯示選拔、不顯示詞曲列', C.val==='sel'&&!C.creditShown, C.val);
+  S.chk('預設顯示選拔，詞曲列是表題曲的', C.val==='sel'&&C.creditShown&&C.credit==='作詞 表題作詞　作曲 表題作曲　編曲 表題編曲', C.credit);
+  const NC=await p.evaluate(()=>{switchGroup('nogi');focusSingle('nogi',43);
+    const c=[...document.querySelectorAll('#nogi-grid .card')].find(x=>x.querySelector('.badge').textContent==='第43張');
+    const n=[...document.querySelectorAll('#nogi-grid .card')].find(x=>x.querySelector('.badge').textContent==='第42張');
+    const r={pick:!!c.querySelector('.fm-pick'),credit:(c.querySelector('.fm-credit')||{}).textContent||'',
+      other:!!(n&&n.querySelector('.fm-credit')&&n.querySelector('.fm-credit').textContent)};
+    switchGroup('hinata');focusSingle('hinata',17);return r;});
+  S.chk('沒有收錄曲選單的卡片也顯示表題曲詞曲', !NC.pick&&NC.credit==='作詞 乃木作詞　作曲 乃木作曲', NC.credit);
+  S.chk('沒有詞曲資料的卡片不多出空白列', !NC.other);
 
   await pick('cw:テスト曲A'); C=await card();
   S.chk('切到收錄曲：選單顯示那首、旁邊不重複寫曲名', C.val==='cw:テスト曲A'&&C.song==='', C.song);
@@ -77,6 +91,9 @@ const S=suite('收錄曲與期別曲');
   S.chk('切到收錄曲：人數與 center 跟著換', C.meta.endsWith('・5名　★ '+F.c), C.meta);
   S.chk('切到收錄曲：畫出兩列站位', C.rows.length===2&&C.rows[1].startsWith('前排:'), C.rows.join(' / '));
   S.chk('center 標星號', C.rows[1].includes('★ '+F.c), C.rows[1]);
+
+  await pick('sel'); C=await card();
+  S.chk('切回選拔，詞曲列換回表題曲的', C.credit==='作詞 表題作詞　作曲 表題作曲　編曲 表題編曲', C.credit);
 
   await pick('cw:テスト期別曲'); C=await card();
   S.chk('沒有站位的曲子列成一排「參加」', C.rows.length===1&&C.rows[0].startsWith('參加:'), C.rows.join(' / '));
