@@ -55,7 +55,8 @@ const S=suite('成員選單依發行日過濾');
   S.chk('四期生現在在籍', F.g4Now>0, F.g4Now);
 
   // ── 新增單曲：預設以今天為準 ──
-  await p.click('button[onclick="openAddModal()"]'); await p.waitForTimeout(600);
+  await p.click('#more-btn'); await p.waitForTimeout(200);
+  await p.click('button[onclick="topMenuGo(openAddModal)"]'); await p.waitForTimeout(600);
   await p.click('button[onclick="switchAtab(\'members\')"]').catch(()=>{});
   await p.waitForTimeout(400);
   const genOpts=async sel=>(await p.locator(sel+' .pk-gen option').allTextContents());

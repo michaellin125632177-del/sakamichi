@@ -11,8 +11,11 @@ const state=p=>p.evaluate(()=>({
   green:document.getElementById('auth-btn').classList.contains('signed-in'),
   warnShown:(()=>{const w=document.getElementById('admin-warn');
     return !!w&&w.style.display!=='none';})(),
-  addVisible:!!document.querySelector('button[onclick="openAddModal()"]')?.offsetParent,
-  manageVisible:!!document.querySelector('button[onclick="openManageModal()"]')?.offsetParent,
+  // 新增／管理收在「更多」選單最下面：打開選單再看看不看得到
+  ...(()=>{toggleTopMenu('more-menu',document.getElementById('more-btn'));
+    const r={addVisible:!!document.querySelector('button[onclick="topMenuGo(openAddModal)"]')?.offsetParent,
+      manageVisible:!!document.querySelector('button[onclick="topMenuGo(openManageModal)"]')?.offsetParent};
+    closeTopMenus(); return r;})(),
   editBtns:[...document.querySelectorAll('.card-edit-btn')].filter(e=>e.offsetParent).length
 }));
 
