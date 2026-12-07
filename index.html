@@ -512,8 +512,21 @@ body.is-guest .edit-only{display:none!important;}
 .bd-ctl select{flex:0 0 auto;}
 .bd-ctl label{font-size:.78rem;color:#c4b5fd;display:flex;align-items:center;gap:4px;cursor:pointer;}
 .gsg-col{flex:1;min-width:0;}
+.gsg-item{align-items:flex-start;}
+.gsg-det{margin-top:6px;}
+.gsg-mem{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;}
+.gsg-chip{font-size:.72rem;padding:2px 8px;border-radius:10px;border:1px solid #4a2d7a;color:#e9d5ff;cursor:pointer;}
+.gsg-chip.ctr{border-color:#ec4899;background:rgba(236,72,153,.18);font-weight:700;}
+.gsg-go{margin-top:6px;background:transparent;border:1px solid #6b21a8;color:#c084fc;border-radius:6px;padding:4px 10px;font-size:.74rem;cursor:pointer;}
 .gsg-top{display:flex;gap:8px;align-items:baseline;}
 .gsg-sub{font-size:.7rem;color:#7c5cb0;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aoba-intro{line-height:1.6;}
+.aoba-p{font-size:.82rem;color:#cffafe;margin:6px 0;}
+.aoba-h{font-size:.76rem;font-weight:700;color:#22d3ee;margin:12px 0 4px;letter-spacing:.5px;}
+.aoba-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.aoba-tag{font-size:.74rem;padding:3px 9px;border-radius:10px;border:1px solid #155e75;color:#a5f3fc;}
+.aoba-legend{display:flex;gap:12px;font-size:.7rem;color:#67e8f9;margin-top:6px;}
+.aoba-foot{font-size:.7rem;color:#2e8a9e;margin-top:10px;}
 .bd-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ec4899;margin-left:4px;vertical-align:middle;}
 .rs-list{max-height:52vh;overflow-y:auto;border:1px solid #2a1250;border-radius:8px;}
 .rs-gen{padding:7px 13px;font-size:.74rem;font-weight:700;color:#c084fc;background:#0a0520;position:sticky;top:0;letter-spacing:.5px;border-bottom:1px solid #2a1250;}
@@ -1000,7 +1013,7 @@ body.is-guest .edit-only{display:none!important;}
 <div class="modal" id="genSongModal">
   <div class="modal-box">
     <h2>🎵 期別曲</h2>
-    <div class="modal-sub" id="gsg-sub">各期成員的期別曲，點曲名可跳到收錄的單曲看站位</div>
+    <div class="modal-sub" id="gsg-sub">各期成員的期別曲，點曲名看參加成員</div>
     <div class="bd-ctl">
       <select id="gsg-group" onchange="refreshGenSongs()">
         <option value="nogi">乃木坂46</option>
@@ -3574,7 +3587,8 @@ function genSongList(group){
   GEN_FAM[group].forEach(g=>{
     const per=SONGS[g]||{};
     Object.keys(per).forEach(num=>{
-      const single=getData(g).find(d=>d.num===+num);
+      // 雲端資料還沒到（或那張被刪了）時退回內建資料，才不會把單曲曲當成專輯曲
+      const single=getData(g).find(d=>d.num===+num)||getBase(g).find(d=>d.num===+num)||null;
       per[num].forEach(e=>{
         if(!e.gen)return;
         // 欅坂的單曲裡同時有櫻坂（漢字）與日向坂（ひらがな）的期別曲：以成員屬於哪一團判斷
@@ -3589,8 +3603,10 @@ function genSongList(group){
       });
     });
   });
+  (SONGS_EXTRA[group]||[]).forEach(e=>{if(e.gen)out.push({g:group,num:null,single:null,e});});
   return out;
 }
+function genSortKey(x){return x.single?singleDate(x.single.date):(ymdLocal(x.e.date)||new Date(0));}
 function openGenSongs(){
   const h=location.hash.slice(1).split('/')[0];
   if(['nogi','hinata','sakura'].includes(h))document.getElementById('gsg-group').value=h;
@@ -3608,22 +3624,40 @@ function refreshGenSongs(){
   if(!gens.length){list.appendChild(elWith('div','bd-item','沒有期別曲資料','cursor:default;color:#64748b;justify-content:center;'));return;}
   gens.forEach(gen=>{
     list.appendChild(elWith('div','bd-sec',gen+'（'+byGen[gen].length+' 首）'));
-    byGen[gen].sort((a,b)=>(b.single&&a.single)?(singleDate(b.single.date)-singleDate(a.single.date)):0).forEach(x=>{
-      const it=elWith('div','bd-item');
-      const where=x.single?((x.g!==group?GROUP_NAME[x.g]+' ':'')+'第'+x.num+'張〈'+x.single.title+'〉'):'';
-      const cnt=cwMembers(x.e).length;
-      // 兩行：曲名＋人數在上，收錄單曲與 center 在下，手機上曲名才不會被擠掉
+    byGen[gen].sort((a,b)=>genSortKey(b)-genSortKey(a)).forEach(x=>{
+      const it=elWith('div','bd-item gsg-item');
+      const where=x.single?((x.g!==group?GROUP_NAME[x.g]+' ':'')+'第'+x.num+'張〈'+x.single.title+'〉')
+        :(x.e.work?'專輯〈'+x.e.work+'〉':'專輯曲');
+      const mem=cwMembers(x.e);
+      // 兩行：曲名＋人數在上，收錄作品與 center 在下，手機上曲名才不會被擠掉
       const col=elWith('div','gsg-col');
       const top=elWith('div','gsg-top');
-      top.append(elWith('span','bd-name',x.e.t),elWith('span','bd-age',cnt+'名'));
+      top.append(elWith('span','bd-name',x.e.t),elWith('span','bd-age',mem.length+'名'));
       col.append(top,elWith('div','gsg-sub',where+((x.e.c||[]).length?'　★ '+x.e.c.join('、'):'')));
+      // 點開看成員、詞曲；有收在單曲裡的可以跳過去看站位
+      const det=elWith('div','gsg-det'); det.style.display='none';
+      const chips=elWith('div','gsg-mem');
+      mem.forEach(n=>{
+        const c=elWith('span','gsg-chip'+((x.e.c||[]).includes(n)?' ctr':''),((x.e.c||[]).includes(n)?'★ ':'')+n);
+        c.title='查看 '+n+' 的個人頁面';
+        c.addEventListener('click',ev=>{ev.stopPropagation();closeModal('genSongModal');openMemberPanel(group,n);});
+        chips.appendChild(c);
+      });
+      det.appendChild(chips);
+      const cr=cwCredit(x.e); if(cr)det.appendChild(elWith('div','gsg-sub',cr,'white-space:normal;'));
+      if(x.single){
+        const go=elWith('button','gsg-go',x.e.r?'看站位 →':'看收錄單曲 →');
+        go.addEventListener('click',ev=>{ev.stopPropagation();closeModal('genSongModal');showCwSong(x.g,x.num,x.e.t);});
+        det.appendChild(go);
+      }
+      col.appendChild(det);
       it.append(elWith('span','bd-bar','','background:'+(G_COLOR[x.g]||'#a855f7')),col);
-      it.title='點一下跳到這首歌的站位';
-      it.addEventListener('click',()=>{closeModal('genSongModal');showCwSong(x.g,x.num,x.e.t);});
+      it.title='點一下看參加成員';
+      it.addEventListener('click',()=>{det.style.display=det.style.display==='none'?'':'none';});
       list.appendChild(it);
     });
   });
-  document.getElementById('gsg-sub').textContent=GROUP_NAME[group]+'　共 '+items.length+' 首　·　點曲名跳到收錄的單曲看站位';
+  document.getElementById('gsg-sub').textContent=GROUP_NAME[group]+'　共 '+items.length+' 首　·　點曲名看參加成員';
 }
 // 切到某張單曲的某首收錄曲
 function showCwSong(g,num,title){
@@ -4755,10 +4789,11 @@ function centerScroll(el){
 // 資料在 songs.json（體積大，跟 index.html 分開，晚一步載入）。
 // 格式：songs[團][單曲編號] = [{t:曲名, tr:曲序, gen:'3期生', r:[[後排…],…,[前排…]] 或 m:[成員…], c:[center], ly/mu/ar:詞曲編}]
 let SONGS={};
+let SONGS_EXTRA={};          // 收在專輯裡的期別曲（沒有對應的單曲）
 let songsReady=false;
 function loadSongs(){
   return fetch('songs.json').then(r=>r.ok?r.json():Promise.reject(new Error(r.status)))
-    .then(j=>{SONGS=(j&&j.songs)||{};songsReady=true;renderAll();
+    .then(j=>{SONGS=(j&&j.songs)||{};SONGS_EXTRA=(j&&j.extra)||{};songsReady=true;renderAll();
       if(memberPanelOpen&&mpState.g&&mpState.name)openMemberPanel(mpState.g,mpState.name);
       if(document.getElementById('genSongModal').classList.contains('open'))refreshGenSongs();})
     .catch(()=>{songsReady=true;});
@@ -4972,7 +5007,7 @@ function renderG(g){
   const grid=document.getElementById(g+'-grid');
   if(!dbReady[g]){grid.innerHTML='<div style="text-align:center;padding:60px;color:#7c5cb0;font-size:.9rem;">⏳ 連線雲端資料庫中…</div>';return;}
   if(g==='aoba'&&!getData(g).length&&dbReady[g]){
-    grid.innerHTML='<div style="text-align:center;padding:80px 20px;color:#2e8a9e;font-size:.95rem;line-height:2;">🩵 青葉坂46<br><span style="font-size:.8rem;color:#164e63;">2026年8月18日宣布成立<br>期待第一張單曲的發行！</span></div>';
+    grid.innerHTML=''; grid.appendChild(buildAobaIntro());
     document.getElementById('ac').textContent='0';document.getElementById('at').textContent='0';
     document.getElementById('aoba-fbar').style.display='none';
     const pb=document.getElementById('aoba-pager'); if(pb)pb.innerHTML='';
@@ -5014,6 +5049,63 @@ function renderG(g){
   slice.forEach(d=>grid.appendChild(g==='nogi'?buildNogiCard(d,s):buildRowsCard(d,g)));
   buildPager(g,data,pages);
   if(rankPanelOpen)buildRankTable();
+}
+// ── 青葉坂46 簡介（還沒有單曲時顯示）──
+// 內容依官方公布的事實自行整理；甄選時程不放（會過期，也不是這個網站的重點）。
+const AOBA_INFO={
+  announced:'2026年8月18日',
+  final:'2027年12月19日',
+  plan:['舞蹈與歌唱訓練','首次亮相活動','冠番組','發行原創單曲','拍攝 MV'],
+  next:[['nogi','乃木坂46 7期生'],['sakura','櫻坂46 5期生'],['hinata','日向坂46 6期生']],
+  // 三團各選 5 人的「坂道選拔」新曲。rows 由後排到前排，[成員, 團體]
+  song:{title:'Audition',date:'2026年9月26日',center:['井上和'],rows:[
+    [['上村ひなの','hinata'],['的野美青','sakura'],['池田瑛紗','nogi'],['大野愛実','hinata'],['谷口愛季','sakura'],['藤嶌果歩','hinata'],['一ノ瀬美空','nogi']],
+    [['賀喜遥香','nogi'],['正源司陽子','hinata'],['山下瞳月','sakura'],['遠藤さくら','nogi'],['山﨑天','sakura']],
+    [['森田ひかる','sakura'],['井上和','nogi'],['小坂菜緒','hinata']]]}
+};
+function buildAobaIntro(){
+  const I=AOBA_INFO;
+  const card=elWith('div','card card-aoba aoba-intro');
+  const hdr=elWith('div','card-hdr');
+  hdr.append(elWith('span','badge badge-aoba','簡介'),elWith('span','card-title','青葉坂46'));
+  card.append(hdr,elWith('div','card-zh','為期一年的限定團體'));
+  const p=(t)=>card.appendChild(elWith('div','aoba-p',t));
+  p(I.announced+'宣布成立。成員經由甄選選出，以「青葉坂46」名義活動約一年，之後分發到乃木坂46、櫻坂46、日向坂46。');
+  card.appendChild(elWith('div','aoba-h','2027 年預定活動'));
+  const ul=elWith('div','aoba-tags');
+  I.plan.forEach(t=>ul.appendChild(elWith('span','aoba-tag',t)));
+  card.appendChild(ul);
+  card.appendChild(elWith('div','aoba-h','解散演唱會與分發'));
+  p(I.final+' 在日本武道館舉行解散演唱會，演出中公布每位成員的分發去處：');
+  const nx=elWith('div','aoba-tags');
+  I.next.forEach(([g,t])=>nx.appendChild(elWith('span','aoba-tag',t,'border-color:'+G_COLOR[g]+';color:'+G_COLOR[g]+';')));
+  card.appendChild(nx);
+  // 坂道選拔曲
+  const sg=I.song;
+  card.appendChild(elWith('div','aoba-h','相關歌曲：坂道選拔〈'+sg.title+'〉'));
+  const n=[].concat.apply([],sg.rows).length;
+  card.appendChild(elWith('div','card-meta','📅 '+sg.date+'・'+n+'名（三團各 5 名）　★ '+sg.center.join('、')));
+  const fm=elWith('div','fm'), inner=elWith('div','fm-inner');
+  const lbls=['後排','中排','前排'];
+  sg.rows.forEach((row,ri)=>{
+    const line=elWith('div','fm-row');
+    line.append(elWith('span','fm-lbl rl-aoba',lbls[ri+3-sg.rows.length]||''));
+    const tags=elWith('div','fm-tags');
+    row.forEach(([name,g])=>{
+      const isC=sg.center.includes(name);
+      const t=elWith('span','tag '+(isC?'acenter':'am'),(isC?'★ ':'')+name,'border-color:'+G_COLOR[g]+';');
+      t.title=name+'（'+GROUP_NAME[g]+'）';
+      t.addEventListener('click',()=>openMemberPanel(g,name));
+      tags.appendChild(t);
+    });
+    line.appendChild(tags); inner.appendChild(line);
+  });
+  fm.appendChild(inner); card.appendChild(fm); centerScroll(fm);
+  const lg=elWith('div','aoba-legend');
+  I.next.forEach(([g])=>{const sp=elWith('span','',GROUP_NAME[g]);sp.prepend(elWith('span','ld','','background:'+G_COLOR[g]));lg.appendChild(sp);});
+  card.appendChild(lg);
+  card.appendChild(elWith('div','aoba-foot','成員公布、單曲發行後，這裡會換成選拔名單。'));
+  return card;
 }
 const PAGE_SIZE=10;
 function renderAll(){['nogi','hinata','sakura','keyaki','aoba'].forEach(g=>{if(dbReady[g])renderG(g);});}
