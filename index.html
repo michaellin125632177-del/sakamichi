@@ -339,7 +339,21 @@ body{font-family:'Segoe UI',sans-serif;background:#0e0818;color:#f0e6ff;min-heig
 
 /* ── 登入狀態 ── */
 body.is-guest .edit-only{display:none!important;}
-#auth-btn{max-width:170px;overflow:hidden;text-overflow:ellipsis;}
+#auth-btn{flex:0 1 auto;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
+/* 手機上登入鈕只留開頭（圖示＋名字第一個字），其他按鈕才擠得下 */
+@media(max-width:480px){#auth-btn{max-width:62px;padding-left:8px;padding-right:8px;}
+  .top-btns{gap:4px;padding:7px 6px;} .top-btn{padding-left:7px;padding-right:7px;}}
+.top-menu-btn{position:relative;}
+.top-menu-btn::after{content:'';display:inline-block;margin-left:6px;vertical-align:middle;
+  border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.75;}
+.top-menu-btn .bd-dot{position:absolute;top:5px;right:6px;margin:0;}
+.top-sep{font-size:.68rem;color:#7c5cb0;padding:8px 12px 3px;border-top:1px solid #2a1250;margin-top:4px;letter-spacing:.5px;}
+.top-menu-btn[aria-expanded="true"]{border-color:#a855f7;color:#e9d5ff;background:rgba(168,85,247,.18);}
+.top-menu{position:fixed;z-index:900;display:none;flex-direction:column;min-width:150px;padding:5px;
+  background:#160a2b;border:1px solid #4a2d7a;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.55);}
+.top-menu.open{display:flex;}
+.top-mi{background:transparent;border:none;color:#e9d5ff;text-align:left;padding:10px 12px;border-radius:7px;font-size:.84rem;cursor:pointer;white-space:nowrap;}
+.top-mi:hover,.top-mi:focus-visible{background:rgba(168,85,247,.18);outline:none;}
 #auth-btn.signed-in{border-color:#22c55e;color:#86efac;background:rgba(34,197,94,.1);}
 .auth-uid{font-size:.72rem;color:#9370c0;line-height:1.7;margin-bottom:8px;word-break:break-all;}
 .auth-uid code{background:#0e0818;border:1px solid #4a2d7a;border-radius:5px;padding:2px 6px;color:#e9d5ff;}
@@ -771,19 +785,26 @@ body.is-guest .edit-only{display:none!important;}
     <button class="tab-btn keyaki" onclick="switchGroup('keyaki')">🟢 欅坂46</button>
     <button class="tab-btn aoba" onclick="switchGroup('aoba')">🩵 青葉坂46</button>
   </div>
+  <!-- 只放最常用的幾個；其他功能收進「更多」，管理員工具也在「更多」最下面（只有管理員看得到）。
+       以後加新功能放進選單就好，按鈕列不會再變擠。 -->
   <div class="top-btns">
-    <button class="top-btn edit-only" onclick="openAddModal()">＋ 新增</button>
-    <button class="top-btn edit-only" onclick="openManageModal()">🗑 管理</button>
-    <button class="top-btn" onclick="openGlobalSearch()">🔍 跨組</button>
+    <button class="top-btn" onclick="openGlobalSearch()">🔍 搜尋</button>
     <button class="top-btn" onclick="toggleRankPanel()">🏆 排行榜</button>
-    <button class="top-btn" onclick="openComp()">📈 推移</button>
     <button class="top-btn" onclick="openRoster()">👤 成員</button>
-    <button class="top-btn" id="bd-btn" onclick="openBirthdays()">🎂 生日</button>
-    <button class="top-btn" onclick="openGenSongs()">🎵 期別曲</button>
-    <button class="top-btn" onclick="openHomeMap()">🗾 出身地</button>
     <button class="top-btn" id="poll-btn" onclick="openPollModal()">🎯 預測</button>
+    <button class="top-btn top-menu-btn" id="more-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleTopMenu('more-menu',this)">☰ 更多</button>
     <button class="top-btn" id="auth-btn" onclick="toggleAuth()">⏳</button>
   </div>
+</div>
+<!-- 下拉選單放在按鈕列外面：按鈕列會橫捲（overflow），放裡面會被裁掉 -->
+<div class="top-menu" id="more-menu" role="menu">
+  <button class="top-mi" role="menuitem" onclick="topMenuGo(openComp)">📈 推移</button>
+  <button class="top-mi" role="menuitem" id="bd-btn" onclick="topMenuGo(openBirthdays)">🎂 生日</button>
+  <button class="top-mi" role="menuitem" onclick="topMenuGo(openGenSongs)">🎵 期別曲</button>
+  <button class="top-mi" role="menuitem" onclick="topMenuGo(openHomeMap)">🗾 出身地</button>
+  <div class="top-sep edit-only">管理</div>
+  <button class="top-mi edit-only" role="menuitem" onclick="topMenuGo(openAddModal)">＋ 新增單曲</button>
+  <button class="top-mi edit-only" role="menuitem" onclick="topMenuGo(openManageModal)">🗑 管理單曲</button>
 </div>
 
 <!-- 乃木坂 -->
@@ -3801,6 +3822,31 @@ function refreshHomeMap(){
   });
 }
 
+// ── 頂部下拉選單 ──
+function closeTopMenus(){
+  document.querySelectorAll('.top-menu.open').forEach(m=>m.classList.remove('open'));
+  document.querySelectorAll('.top-menu-btn').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function toggleTopMenu(id,btn){
+  const m=document.getElementById(id);
+  const wasOpen=m.classList.contains('open');
+  closeTopMenus();
+  if(wasOpen)return;
+  m.classList.add('open');
+  btn.setAttribute('aria-expanded','true');
+  // 對齊按鈕下緣；靠右邊時往左展開，別超出畫面
+  const r=btn.getBoundingClientRect();
+  const w=m.offsetWidth;
+  m.style.top=(r.bottom+4)+'px';
+  m.style.left=Math.max(6,Math.min(r.left,window.innerWidth-w-6))+'px';
+}
+function topMenuGo(fn){closeTopMenus();fn();}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.top-menu')&&!e.target.closest('.top-menu-btn'))closeTopMenus();
+});
+window.addEventListener('resize',closeTopMenus);
+window.addEventListener('scroll',closeTopMenus,{passive:true});
+
 // ── 成員生日 ──
 // 同一個人可能同時在欅坂與櫻坂的名冊裡，只列一次（以後來的團為準）
 const BD_ORDER=['nogi','hinata','sakura','aoba','keyaki'];
@@ -3838,6 +3884,13 @@ function updateBirthdayBadge(){
   btn.textContent='🎂 生日';
   if(n){btn.appendChild(elWith('span','bd-dot'));btn.title='今天有 '+n+' 位成員生日';}
   else btn.title='';
+  // 生日收在「更多」裡，所以小紅點也要掛在「更多」上，不然看不到
+  const more=document.getElementById('more-btn');
+  if(more){
+    const old=more.querySelector('.bd-dot'); if(old)old.remove();
+    if(n){more.appendChild(elWith('span','bd-dot'));more.title='今天有 '+n+' 位成員生日';}
+    else more.title='';
+  }
 }
 function openBirthdays(){
   const sel=document.getElementById('bd-month');
@@ -5287,6 +5340,7 @@ function openModal(id){document.getElementById(id).classList.add('open');}
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    closeTopMenus();
     ['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal','homeMapModal'].forEach(id=>closeModal(id));
     if(rankPanelOpen)toggleRankPanel();
     if(memberPanelOpen)closeMemberPanel();

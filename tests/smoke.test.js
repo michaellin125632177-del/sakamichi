@@ -66,7 +66,13 @@ const S=suite('整體煙霧測試');
   await p.click('button[onclick="toggleRankPanel()"]'); await p.waitForTimeout(400);
 
   // 其他面板
-  await p.click('button[onclick="openComp()"]'); await p.waitForTimeout(900);
+  // 推移收在「更多」選單裡：從選單點進去，順便驗選單開得起來
+  await p.click('#more-btn'); await p.waitForTimeout(200);
+  S.chk('「更多」選單打得開', await p.locator('#more-menu.open').count()===1);
+  S.chk('「更多」選單裡有推移、生日、期別曲、出身地',
+        (await p.locator('#more-menu .top-mi').allTextContents()).filter(t=>/推移|生日|期別曲|出身地/.test(t)).length===4);
+  await p.click('button[onclick="topMenuGo(openComp)"]'); await p.waitForTimeout(900);
+  S.chk('點了選單項目後選單收起來', await p.locator('#more-menu.open').count()===0);
   S.chk('組成推移圖畫得出來', (await p.locator('#cp-chart svg').count())===1);
   await p.evaluate(()=>closeModal('compModal')); await p.waitForTimeout(400);
 
