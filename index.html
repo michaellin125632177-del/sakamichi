@@ -451,6 +451,8 @@ body.is-guest .edit-only{display:none!important;}
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
   background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;
   background-size:4px 4px,4px 4px;background-repeat:no-repeat;}
+.fm-credit{font-size:.7rem;color:#8b74b8;margin:-2px 2px 6px;line-height:1.5;}
+.fm-note{color:#64748b;margin-left:6px;}
 .fm-pick:hover{opacity:1;background-color:rgba(255,255,255,.08);}
 .fm-pick option{background:#160a2b;color:#e9d5ff;}
 
@@ -509,6 +511,9 @@ body.is-guest .edit-only{display:none!important;}
 .bd-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
 .bd-ctl select{flex:0 0 auto;}
 .bd-ctl label{font-size:.78rem;color:#c4b5fd;display:flex;align-items:center;gap:4px;cursor:pointer;}
+.gsg-col{flex:1;min-width:0;}
+.gsg-top{display:flex;gap:8px;align-items:baseline;}
+.gsg-sub{font-size:.7rem;color:#7c5cb0;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .bd-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ec4899;margin-left:4px;vertical-align:middle;}
 .rs-list{max-height:52vh;overflow-y:auto;border:1px solid #2a1250;border-radius:8px;}
 .rs-gen{padding:7px 13px;font-size:.74rem;font-weight:700;color:#c084fc;background:#0a0520;position:sticky;top:0;letter-spacing:.5px;border-bottom:1px solid #2a1250;}
@@ -751,6 +756,7 @@ body.is-guest .edit-only{display:none!important;}
     <button class="top-btn" onclick="openComp()">📈 推移</button>
     <button class="top-btn" onclick="openRoster()">👤 成員</button>
     <button class="top-btn" id="bd-btn" onclick="openBirthdays()">🎂 生日</button>
+    <button class="top-btn" onclick="openGenSongs()">🎵 期別曲</button>
     <button class="top-btn" id="poll-btn" onclick="openPollModal()">🎯 預測</button>
     <button class="top-btn" id="auth-btn" onclick="toggleAuth()">⏳</button>
   </div>
@@ -982,6 +988,25 @@ body.is-guest .edit-only{display:none!important;}
     <div class="rs-list" id="bd-list"></div>
     <div class="mbtns">
       <button class="btn-cancel" onclick="closeModal('birthdayModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 期別曲 Modal -->
+<div class="modal" id="genSongModal">
+  <div class="modal-box">
+    <h2>🎵 期別曲</h2>
+    <div class="modal-sub" id="gsg-sub">各期成員的期別曲，點曲名可跳到收錄的單曲看站位</div>
+    <div class="bd-ctl">
+      <select id="gsg-group" onchange="refreshGenSongs()">
+        <option value="nogi">乃木坂46</option>
+        <option value="hinata">日向坂46</option>
+        <option value="sakura">櫻坂46</option>
+      </select>
+    </div>
+    <div class="rs-list" id="gsg-list"></div>
+    <div class="mbtns">
+      <button class="btn-cancel" onclick="closeModal('genSongModal')">關閉</button>
     </div>
   </div>
 </div>
@@ -3511,6 +3536,74 @@ function restoreMemDefault(){
 // 是否為使用者自行新增的成員（不在內建名冊裡）
 function isCustomMember(g,name){return !((memberDB[g]||{})[name]);}
 
+// ── 期別曲一覽 ──
+// 日向坂的期別曲有些收在欅坂的單曲裡（けやき坂46 時期），櫻坂也一樣，所以兩團一起找
+const GEN_FAM={nogi:['nogi'],hinata:['hinata','keyaki'],sakura:['sakura','keyaki']};
+function genSongList(group){
+  const out=[];
+  GEN_FAM[group].forEach(g=>{
+    const per=SONGS[g]||{};
+    Object.keys(per).forEach(num=>{
+      const single=getData(g).find(d=>d.num===+num);
+      per[num].forEach(e=>{
+        if(!e.gen)return;
+        // 欅坂的單曲裡同時有櫻坂（漢字）與日向坂（ひらがな）的期別曲：以成員屬於哪一團判斷
+        if(g==='keyaki'){
+          const mem=cwMembers(e);
+          const other=group==='hinata'?'sakura':'hinata';
+          const inThis=mem.filter(n=>getMemberInfo(group,n)).length;
+          const inOther=mem.filter(n=>getMemberInfo(other,n)).length;
+          if(inThis<=inOther&&inOther>0)return;
+        }
+        out.push({g,num:+num,single,e});
+      });
+    });
+  });
+  return out;
+}
+function openGenSongs(){
+  const h=location.hash.slice(1).split('/')[0];
+  if(['nogi','hinata','sakura'].includes(h))document.getElementById('gsg-group').value=h;
+  refreshGenSongs();
+  openModal('genSongModal');
+}
+function refreshGenSongs(){
+  const group=document.getElementById('gsg-group').value;
+  const list=document.getElementById('gsg-list'); list.innerHTML='';
+  if(!songsReady){list.appendChild(elWith('div','bd-item','⏳ 收錄曲資料載入中…','cursor:default;color:#64748b;justify-content:center;'));return;}
+  const items=genSongList(group);
+  const byGen={};
+  items.forEach(x=>{(byGen[x.e.gen]=byGen[x.e.gen]||[]).push(x);});
+  const gens=Object.keys(byGen).sort((a,b)=>parseInt(a)-parseInt(b));
+  if(!gens.length){list.appendChild(elWith('div','bd-item','沒有期別曲資料','cursor:default;color:#64748b;justify-content:center;'));return;}
+  gens.forEach(gen=>{
+    list.appendChild(elWith('div','bd-sec',gen+'（'+byGen[gen].length+' 首）'));
+    byGen[gen].sort((a,b)=>(b.single&&a.single)?(singleDate(b.single.date)-singleDate(a.single.date)):0).forEach(x=>{
+      const it=elWith('div','bd-item');
+      const where=x.single?((x.g!==group?GROUP_NAME[x.g]+' ':'')+'第'+x.num+'張〈'+x.single.title+'〉'):'';
+      const cnt=cwMembers(x.e).length;
+      // 兩行：曲名＋人數在上，收錄單曲與 center 在下，手機上曲名才不會被擠掉
+      const col=elWith('div','gsg-col');
+      const top=elWith('div','gsg-top');
+      top.append(elWith('span','bd-name',x.e.t),elWith('span','bd-age',cnt+'名'));
+      col.append(top,elWith('div','gsg-sub',where+((x.e.c||[]).length?'　★ '+x.e.c.join('、'):'')));
+      it.append(elWith('span','bd-bar','','background:'+(G_COLOR[x.g]||'#a855f7')),col);
+      it.title='點一下跳到這首歌的站位';
+      it.addEventListener('click',()=>{closeModal('genSongModal');showCwSong(x.g,x.num,x.e.t);});
+      list.appendChild(it);
+    });
+  });
+  document.getElementById('gsg-sub').textContent=GROUP_NAME[group]+'　共 '+items.length+' 首　·　點曲名跳到收錄的單曲看站位';
+}
+// 切到某張單曲的某首收錄曲
+function showCwSong(g,num,title){
+  const d=getData(g).find(x=>x.num===num);
+  const shown=d&&cwVisible(g,d).some(e=>e.t===title);
+  setFmView(g,num,shown?'cw:'+title:(d&&underEntry(g,d)?'under':'sel'));
+  switchGroup(g);
+  focusSingle(g,num);
+}
+
 // ── 成員生日 ──
 // 同一個人可能同時在欅坂與櫻坂的名冊裡，只列一次（以後來的團為準）
 const BD_ORDER=['nogi','hinata','sakura','aoba','keyaki'];
@@ -4604,6 +4697,39 @@ function centerScroll(el){
   });
 }
 
+// ── 收錄曲（c/w 曲、期別曲）──
+// 資料在 songs.json（體積大，跟 index.html 分開，晚一步載入）。
+// 格式：songs[團][單曲編號] = [{t:曲名, tr:曲序, gen:'3期生', r:[[後排…],…,[前排…]] 或 m:[成員…], c:[center], ly/mu/ar:詞曲編}]
+let SONGS={};
+let songsReady=false;
+function loadSongs(){
+  return fetch('songs.json').then(r=>r.ok?r.json():Promise.reject(new Error(r.status)))
+    .then(j=>{SONGS=(j&&j.songs)||{};songsReady=true;renderAll();
+      if(document.getElementById('genSongModal').classList.contains('open'))refreshGenSongs();})
+    .catch(()=>{songsReady=true;});
+}
+function cwSongsOf(g,num){
+  const list=((SONGS[g]||{})[num])||[];
+  return list.filter(e=>(e.r&&e.r.length)||(e.m&&e.m.length));
+}
+function cwMembers(e){return e.r?[].concat.apply([],e.r):(e.m||[]);}
+// 曲名比對時忽略全半形、空白與標點（「Nothing special」「Nothing Special」視為同一首）
+function songKey(t){
+  return String(t||'').normalize('NFKC').toLowerCase().replace(/[\s!?.,、。〜~\-・…'’"“”()（）]/g,'');
+}
+// 卡片上要列的收錄曲：Under 曲已經有自己的選項，不重複列。
+// 兩邊的曲名寫法可能不同（風に金木犀／風にキンモクセイ），所以成員完全相同也當成同一首。
+function cwVisible(g,d){
+  const alt=underEntry(g,d);
+  const ut=songKey(underTitleOf(g,d));
+  const us=alt?[].concat.apply([],alt.rows).slice().sort().join('|'):null;
+  return cwSongsOf(g,d.num).filter(e=>
+    !(ut&&songKey(e.t)===ut)&&!(us&&cwMembers(e).slice().sort().join('|')===us));
+}
+function cwCredit(e){
+  return [e.ly&&('作詞 '+e.ly),e.mu&&('作曲 '+e.mu),e.ar&&('編曲 '+e.ar)].filter(Boolean).join('　');
+}
+
 // ── 選拔／Under 站位切換 ──
 // 選擇記在記憶體裡，資料重新整理後仍維持在使用者選的那一邊
 const fmView={};
@@ -4618,37 +4744,59 @@ function underEntry(g,d){
 function buildFormationBlock(d,g,opt,meta){
   const box=document.createElement('div'); box.className='fm-box';
   const alt=underEntry(g,d);
-  if(!alt){box.appendChild(buildFormation(d,g,opt));return box;}
+  const cws=cwVisible(g,d);
+  if(!alt&&!cws.length){box.appendChild(buildFormation(d,g,opt));return box;}
   const bar=document.createElement('div'); bar.className='fm-bar';
   const song=document.createElement('span'); song.className='fm-song';
   const sel=document.createElement('select');
   sel.className='fm-pick '+opt.rlCls;
-  sel.setAttribute('aria-label','切換選拔或 Under 站位');
-  const uname=underLabel(g);
-  [['sel','選拔 '+([].concat.apply([],(d.rows||[])).length)+'名'],
-   ['under',uname+' '+([].concat.apply([],alt.rows)).length+'名']].forEach(([v,t])=>{
-    const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o);
-  });
-  sel.value=fmViewOf(g,d.num);
+  sel.setAttribute('aria-label','切換選拔、Under 或收錄曲的站位');
+  const add=(v,t,parent)=>{const o=document.createElement('option'); o.value=v; o.textContent=t; (parent||sel).appendChild(o);};
+  add('sel','選拔 '+([].concat.apply([],(d.rows||[])).length)+'名');
+  if(alt)add('under',underLabel(g)+' '+([].concat.apply([],alt.rows)).length+'名');
+  if(cws.length){
+    const og=document.createElement('optgroup'); og.label='收錄曲';
+    cws.forEach(e=>add('cw:'+e.t,'♪ '+(e.gen?'〔'+e.gen.replace('生','')+'〕':'')+e.t+' '+cwMembers(e).length+'名',og));
+    sel.appendChild(og);
+  }
+  let v=fmViewOf(g,d.num);
+  if(![...sel.options].some(o=>o.value===v))v='sel';
+  sel.value=v;
   const host=document.createElement('div');
+  const credit=document.createElement('div'); credit.className='fm-credit';
   const draw=()=>{
-    const on=sel.value==='under';
-    host.innerHTML='';
-    host.appendChild(buildFormation(on?alt:d,g,opt));
-    // 標出正在看的是哪一首歌；表題曲的曲名卡片標題已經有了，不重複
-    const t=underTitleOf(g,d);
-    song.textContent=(on&&t)?('♪ '+t):'';
-    // 上方那行也跟著換，否則人數與 ★ 會對不上眼前的站位
-    if(meta){
-      const n=on?[].concat.apply([],alt.rows).length:d.total;
-      const c=on?alt.center:(d.centerLabel||d.center||[]);
-      meta.textContent='📅 '+d.date+'・'+n+'名　★ '+c.join('、');
+    const val=sel.value;
+    host.innerHTML=''; credit.textContent='';
+    let n=d.total, c=(d.centerLabel||d.center||[]);
+    if(val==='under'){
+      host.appendChild(buildFormation(alt,g,opt));
+      const t=underTitleOf(g,d);
+      song.textContent=t?('♪ '+t):'';
+      n=[].concat.apply([],alt.rows).length; c=alt.center;
+    } else if(val.startsWith('cw:')){
+      const e=cws.find(x=>'cw:'+x.t===val);
+      if(e.r){
+        host.appendChild(buildFormation({rows:e.r,center:e.c||[]},g,opt));
+      } else {
+        // 只有成員名單、沒有站位：列成一排，標「參加」，不臆測前後排
+        host.appendChild(buildFormation({rows:[e.m],center:e.c||[]},g,Object.assign({},opt,{labels:['','','參加']})));
+        credit.appendChild(elWith('span','fm-note','（沒有站位資料，只列參加成員）'));
+      }
+      // 曲名選單上已經有了，這裡只標期別曲
+      song.textContent=e.gen?(e.gen+'曲'):'';
+      const cr=cwCredit(e); if(cr)credit.prepend(document.createTextNode(cr));
+      n=cwMembers(e).length; c=e.c||[];
+    } else {
+      host.appendChild(buildFormation(d,g,opt));
+      song.textContent='';
     }
+    credit.style.display=credit.textContent?'':'none';
+    if(meta)meta.textContent='📅 '+d.date+'・'+n+'名'+(c.length?'　★ '+c.join('、'):'');
   };
   sel.addEventListener('change',()=>{setFmView(g,d.num,sel.value);draw();});
   bar.append(song,sel);
   draw();
-  box.append(bar,host);
+  box.append(bar,credit,host);
   return box;
 }
 
@@ -4824,12 +4972,12 @@ if(!db){['nogi','hinata','sakura','keyaki','aoba'].forEach(g=>renderG(g));}
 
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 function openModal(id){document.getElementById(id).classList.add('open');}
-['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal'].forEach(id=>{
+['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal'].forEach(id=>{
   document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModal(id);});
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal'].forEach(id=>closeModal(id));
+    ['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal'].forEach(id=>closeModal(id));
     if(rankPanelOpen)toggleRankPanel();
     if(memberPanelOpen)closeMemberPanel();
   }
@@ -4858,9 +5006,11 @@ function runGlobalSearch(q){
     const roster=getAllMembers(g);
     const hitNames=new Set(Object.keys(roster).filter(n=>memberMatches(n,roster[n],query)));
     const memHit=m=>m.toLowerCase().includes(query)||hitNames.has(m);
+    const qk=songKey(query);
+    const cwHit=d=>cwSongsOf(g,d.num).filter(e=>e.t.toLowerCase().includes(query)||(qk&&songKey(e.t).includes(qk)));
     const matched=getData(g).filter(d=>{
       const members=[...new Set([...allM(d),...(d.center||[])])];
-      return d.title.toLowerCase().includes(query)||d.zh.toLowerCase().includes(query)||members.some(memHit);
+      return d.title.toLowerCase().includes(query)||d.zh.toLowerCase().includes(query)||members.some(memHit)||cwHit(d).length;
     });
     if(!matched.length)return;
     total+=matched.length;
@@ -4882,6 +5032,13 @@ function runGlobalSearch(q){
       metaDiv.className='gs-meta';
       metaDiv.textContent='📅 '+d.date+'　★ '+d.center.join('、');
       item.append(titleDiv,metaDiv);
+      const songs=cwHit(d);
+      if(songs.length){
+        const sd=document.createElement('div');
+        sd.className='gs-meta';
+        sd.textContent='♪ 收錄曲：'+songs.map(e=>e.t).join('、');
+        item.appendChild(sd);
+      }
       if(matchingM.length){
         const memDiv=document.createElement('div');
         memDiv.className='gs-members';
@@ -4894,7 +5051,11 @@ function runGlobalSearch(q){
         });
         item.appendChild(memDiv);
       }
-      item.addEventListener('click',()=>{closeGlobalSearch();switchGroup(g);});
+      item.addEventListener('click',()=>{
+        closeGlobalSearch();
+        if(songs.length)showCwSong(g,d.num,songs[0].t);
+        else switchGroup(g);
+      });
       resultsEl.appendChild(item);
     });
   });
@@ -5725,6 +5886,7 @@ function clearAllStep(){
 }
 
 updateBirthdayBadge();
+loadSongs();
 
 // Service Worker（PWA 離線快取）
 if('serviceWorker' in navigator){

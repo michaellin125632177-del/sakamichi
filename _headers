@@ -29,6 +29,10 @@
 /manifest.json
   Cache-Control: public, max-age=0, must-revalidate
 
+# 收錄曲資料：跟頁面一起改版，也要每次確認
+/songs.json
+  Cache-Control: public, max-age=0, must-revalidate
+
 # ── 圖片：放一天 ──
 # 檔名同樣沒有雜湊，設太久的話換圖會卡住，一天是折衷。
 /icon-192.png
