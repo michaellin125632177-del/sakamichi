@@ -1,5 +1,5 @@
 // 收錄曲（c/w 曲、期別曲）：songs.json 載得進來、卡片的站位選單列得出收錄曲、
-// Under 曲不重複、期別曲一覽、跨組搜尋找得到 c/w 曲名。
+// Under 曲不重複、期別曲一覽、跨組搜尋找得到 c/w 曲名、成員的參加曲數（面板與排行榜）。
 // 為了不受資料更新影響，畫面行為用注入的假資料驗；真檔只驗載得進來、格式對。
 const {launch,openPage,seed,suite}=require('./lib');
 const S=suite('收錄曲與期別曲');
@@ -122,6 +122,49 @@ const S=suite('收錄曲與期別曲');
   S.chk('けやき坂時期的期別曲算日向坂', Q.h.items.includes('ひらがな期別'), Q.h.items.join(','));
   S.chk('けやき坂的期別曲不會跑到櫻坂', !Q.s.items.includes('ひらがな期別'), Q.s.items.join(','));
   S.chk('點期別曲會關掉視窗跳過去', Q.closed);
+
+  // ── A4：成員的參加曲數 ──
+  const M=await p.evaluate(()=>{
+    const d=getData('hinata').find(x=>x.num===17);
+    const alt=underEntry('hinata',d);
+    const u0=[].concat.apply([],alt.rows)[0];          // 在 Under、テスト曲A、テスト期別曲、兩首重複的 Under 裡
+    const c=d.rows[d.rows.length-1][0];                 // テスト曲A 的 center
+    const su=memberSongStats('hinata',u0), sc=memberSongStats('hinata',c);
+    const kumi=memberSongStats('hinata','佐々木久美');
+    openMemberPanel('hinata',c);
+    const hdr=document.getElementById('mp-song-hdr').textContent;
+    const sum=document.getElementById('mp-song-sum').textContent;
+    const rows=[...document.querySelectorAll('#mp-song-list .mp-song')].map(r=>r.textContent);
+    openMemberPanel('hinata','佐々木久美');
+    const krows=[...document.querySelectorAll('#mp-song-list .mp-song')].map(r=>r.textContent);
+    document.querySelector('#mp-song-list .mp-song').click();
+    const closed=!document.getElementById('member-panel').classList.contains('open');
+    // 排行榜：參加曲數
+    if(!rankPanelOpen)toggleRankPanel();
+    setRankSort('songs');
+    const rk=[...document.querySelectorAll('#rank-panel-body .rank-row')]
+      .map(r=>r.querySelector('.rank-name').textContent);
+    const kumiRow=[...document.querySelectorAll('#rank-panel-body .rank-row')]
+      .find(r=>r.querySelector('.rank-name').textContent==='佐々木久美');
+    const head=document.getElementById('rk-h1').textContent;
+    setRankSort('center'); toggleRankPanel();
+    return {u0,c,su:[su.cw,su.cwCtr,su.under],sc:[sc.cw,sc.cwCtr,sc.title,sc.total],
+      kumi:[kumi.cw,kumi.songs.map(x=>x.g+x.num).join(',')],hdr,sum,rows,krows,closed,
+      dupNames:rk.length-new Set(rk).size,kumiTitle:kumiRow?kumiRow.title:'',
+      kumiTotal:kumi.total,head};
+  });
+  S.chk('Under 曲已經算過的那首不重複算成收錄曲', M.su[0]===2, M.u0+' '+M.su.join(','));
+  S.chk('收錄曲的 Center 次數', M.sc[1]===1, M.c+' '+M.sc.join(','));
+  S.chk('參加曲數＝表題＋Under＋收錄曲', M.sc[3]===M.sc[2]+M.sc[0], M.sc.join(','));
+  S.chk('けやき坂時期的收錄曲算進日向坂成員', M.kumi[0]===1&&M.kumi[1]==='keyaki2', M.kumi.join(' '));
+  S.chk('面板標題寫出首數與 Center', M.hdr==='收錄曲紀錄（1首，其中Center 1次）', M.hdr);
+  S.chk('面板寫出參加曲數的組成', /^參加曲數合計 \d+ 首　·　表題 \d+・ひなた坂 \d+・收錄曲 1$/.test(M.sum), M.sum);
+  S.chk('面板列出那首並標 Center', M.rows.length===1&&M.rows[0].includes('テスト曲A')&&M.rows[0].includes('Center'), M.rows.join(' / '));
+  S.chk('其他團單曲的收錄曲標出團名', M.krows[0]&&M.krows[0].startsWith('欅坂46 第2張'), M.krows.join(' / '));
+  S.chk('點收錄曲會關面板跳過去', M.closed);
+  S.chk('排行榜有參加曲數模式', M.head==='曲數', M.head);
+  S.chk('排行榜同一個人只出現一次', M.dupNames===0, M.dupNames);
+  S.chk('排行榜的曲數跟面板一致', M.kumiTitle.includes('參加 '+M.kumiTotal+' 首'), M.kumiTitle+' vs '+M.kumiTotal);
 
   await b.close();
   const r=S.report();

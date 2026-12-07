@@ -865,6 +865,7 @@ body.is-guest .edit-only{display:none!important;}
     <button id="rs-ctr" onclick="setRankSort('center')" style="flex:1;padding:5px 4px;border-radius:7px;font-size:.74rem;cursor:pointer;border:1px solid #a855f7;background:rgba(168,85,247,.2);color:#e9d5ff;font-weight:700;">★ Center</button>
     <button id="rs-sel" onclick="setRankSort('select')" style="flex:1;padding:5px 4px;border-radius:7px;font-size:.74rem;cursor:pointer;border:1px solid #4a2d7a;background:transparent;color:#7c5cb0;font-weight:normal;">選拔次數</button>
     <button id="rs-ten" onclick="setRankSort('tenure')" style="flex:1;padding:5px 4px;border-radius:7px;font-size:.74rem;cursor:pointer;border:1px solid #4a2d7a;background:transparent;color:#7c5cb0;font-weight:normal;">在籍天數</button>
+    <button id="rs-song" onclick="setRankSort('songs')" style="flex:1;padding:5px 4px;border-radius:7px;font-size:.74rem;cursor:pointer;border:1px solid #4a2d7a;background:transparent;color:#7c5cb0;font-weight:normal;" title="表題曲＋Under 曲＋收錄曲">參加曲數</button>
   </div>
   <div style="display:flex;padding:6px 10px;border-bottom:1px solid #2a1250;flex-shrink:0;">
     <div style="width:32px;font-size:.68rem;color:#6b5c8a;text-align:center;"></div>
@@ -941,6 +942,9 @@ body.is-guest .edit-only{display:none!important;}
     </div>
     <div id="mp-rec-hdr" style="padding:7px 14px 4px;font-size:.72rem;color:#7c5cb0;font-weight:700;letter-spacing:.5px;"></div>
     <div id="mp-rec-list"></div>
+    <div id="mp-song-hdr" style="padding:12px 14px 4px;font-size:.72rem;color:#7c5cb0;font-weight:700;letter-spacing:.5px;border-top:1px solid #2a1250;margin-top:6px;display:none;"></div>
+    <div id="mp-song-sum" style="padding:0 14px 6px;font-size:.72rem;color:#9a82c4;display:none;"></div>
+    <div id="mp-song-list"></div>
   </div>
 </div>
 
@@ -1262,10 +1266,10 @@ body.is-guest .edit-only{display:none!important;}
 let rankPanelOpen=false;
 let rankSort='center';
 
-const RANK_HEAD={center:['C次數','選拔'],select:['選拔','C次數'],tenure:['天數','年資']};
+const RANK_HEAD={center:['C次數','選拔'],select:['選拔','C次數'],tenure:['天數','年資'],songs:['曲數','Center']};
 function setRankSort(mode){
   rankSort=mode;
-  [['rs-ctr','center'],['rs-sel','select'],['rs-ten','tenure']].forEach(([id,m])=>{
+  [['rs-ctr','center'],['rs-sel','select'],['rs-ten','tenure'],['rs-song','songs']].forEach(([id,m])=>{
     const b=document.getElementById(id); if(!b)return;
     const on=mode===m;
     b.style.background=on?'rgba(168,85,247,.2)':'transparent';
@@ -1351,20 +1355,45 @@ function buildRankTable(){
     });
   });
   const ten=tenureMap();
+  // 參加曲數：表題＋Under＋收錄曲，Center 含收錄曲；同名的人跨團加總
+  const songMap={};
+  if(rankSort==='songs'){
+    const seen=new Set();
+    // 每團只算「這團的人」：名冊裡的＋在這團單曲裡出現過的
+    const inGroup=g=>{const n=new Set(Object.keys(getAllMembers(g)));
+      getData(g).forEach(d=>{allMembersOf(d).concat(d.center||[]).forEach(x=>n.add(x));});return [...n];};
+    groups.forEach(g=>inGroup(g).forEach(name=>{
+      const k=g+'|'+name; if(seen.has(k))return; seen.add(k);
+      const st=memberSongStats(g,name);
+      // 欅坂的收錄曲在日向坂／櫻坂成員的統計裡已經算過（SONG_FAM），
+      // 所以欅坂這邊只算沒有轉到櫻坂／日向坂的人，避免重複
+      const moved=g==='keyaki'&&(getMemberInfo('sakura',name)||getMemberInfo('hinata',name));
+      const cw=moved?0:st.cw, cwC=moved?0:st.cwCtr;
+      const tot=st.title+st.under+cw;
+      if(!tot)return;
+      const m=songMap[name]||(songMap[name]={songs:0,ctr:0,byGroup:{}});
+      m.songs+=tot; m.ctr+=st.titleCtr+cwC; m.byGroup[g]=(m.byGroup[g]||0)+tot;
+    }));
+  }
   // 名單取「這個排法有數字可比的人」：排 Center 就只列當過 Center 的，
   // 排選拔次數就列入選過的，排在籍就列有入團日的。
   const pool=rankSort==='tenure'?Object.keys(ten)
+    :rankSort==='songs'?Object.keys(songMap)
     :rankSort==='select'?Object.keys(selMap):Object.keys(ctrMap);
   const rows=pool.map(name=>{
     const totalCtr=Object.values(ctrMap[name]||{}).reduce((a,b)=>a+b,0);
     const totalSel=Object.values(selMap[name]||{}).reduce((a,b)=>a+b,0);
     const t=ten[name];
+    const sm=songMap[name];
     const mainGroup=rankSort==='tenure'&&t&&t.mainGroup?t.mainGroup
+      :rankSort==='songs'&&sm?Object.keys(sm.byGroup).reduce((b,g)=>sm.byGroup[g]>sm.byGroup[b]?g:b)
       :groups.reduce((best,g)=>(selMap[name]?.[g]||0)>=(selMap[name]?.[best]||0)?g:best,groups[0]);
     return {name,totalCtr,totalSel,mainGroup,
+            songs:sm?sm.songs:0,songCtr:sm?sm.ctr:0,
             days:t?t.days:0,years:t?t.years:0,active:!!(t&&t.active)};
   });
   const key=rankSort==='tenure'?['days','years']
+    :rankSort==='songs'?['songs','songCtr']
     :rankSort==='select'?['totalSel','totalCtr']:['totalCtr','totalSel'];
   rows.sort((a,b)=>b[key[0]]-a[key[0]]||b[key[1]]-a[key[1]]);
   let rank=0,prev1=null,prev2=null,i=0;
@@ -1381,6 +1410,7 @@ function buildRankTable(){
     const row=document.createElement('div');
     row.className='rank-row';
     if(rankSort==='tenure')row.title=r.name+'：在籍 '+r.days+' 天'+(r.active?'（現役，仍在累計）':'');
+    if(rankSort==='songs')row.title=r.name+'：參加 '+r.songs+' 首（表題＋Under＋收錄曲），Center '+r.songCtr+' 次';
     row.append(
       elWith('div','rank-pos',medal),
       elWith('div','rank-bar','','background:'+barColor[r.mainGroup]),
@@ -1395,7 +1425,7 @@ function buildRankTable(){
 // 資料
 // ══════════════════════════════════════════
 const nogiBase=[
-  {num:43,title:"君ロス",zh:"失去你",date:"2026年12月3日",total:18,center:["井上和"],rows:[["弓木奈於","五百城茉央","金川紗耶","大越ひなの","菅原咲月","矢田萌華","林瑠奈","岡本姫奈","田村真佑"],["小川彩","一ノ瀬美空","賀喜遥香","遠藤さくら","池田瑛紗","中西アルノ"],["瀬戸口心月","井上和","川﨑桜"]]},
+  {num:43,title:"君ロス",zh:"失去你",date:"2026年12月2日",total:18,center:["井上和"],rows:[["弓木奈於","五百城茉央","金川紗耶","大越ひなの","菅原咲月","矢田萌華","林瑠奈","岡本姫奈","田村真佑"],["小川彩","一ノ瀬美空","賀喜遥香","遠藤さくら","池田瑛紗","中西アルノ"],["瀬戸口心月","井上和","川﨑桜"]]},
   {num:42,title:"是非に及ばず",zh:"無可奈何",date:"2026年7月22日",total:18,center:["一ノ瀬美空"],fukujin:["賀喜遥香","一ノ瀬美空","瀬戸口心月","五百城茉央","川﨑桜","井上和","池田瑛紗","遠藤さくら","矢田萌華"],fukujinLabel:["賀喜遥香","一ノ瀬美空（center）","瀬戸口心月","五百城茉央","川﨑桜","井上和","池田瑛紗","遠藤さくら","矢田萌華"],back:["森平麗心","筒井あやめ","田村真佑","林瑠奈","菅原咲月","中西アルノ","岩本蓮加","弓木奈於","大越ひなの"],rows:[["森平麗心","筒井あやめ","田村真佑","林瑠奈","菅原咲月","中西アルノ","岩本蓮加","弓木奈於","大越ひなの"],["五百城茉央","川﨑桜","井上和","池田瑛紗","遠藤さくら","矢田萌華"],["賀喜遥香","一ノ瀬美空","瀬戸口心月"]]},
   {num:41,title:"最後に階段を駆け上がったのはいつだ？",zh:"最後一次奔上階梯是何時？",date:"2026年4月8日",total:16,center:["池田瑛紗"],fukujin:["五百城茉央","池田瑛紗","一ノ瀬美空","井上和","梅澤美波","遠藤さくら","賀喜遥香","川﨑桜","中西アルノ"],fukujinLabel:["五百城茉央","池田瑛紗（初center）","一ノ瀬美空","井上和","梅澤美波","遠藤さくら","賀喜遥香","川﨑桜","中西アルノ"],back:["小川彩","菅原咲月","田村真佑","筒井あやめ","冨里奈央","林瑠奈","弓木奈於"],rows:[["筒井あやめ","小川彩","弓木奈於","菅原咲月","田村真佑","冨里奈央","林瑠奈"],["中西アルノ","井上和","梅澤美波","賀喜遥香","川﨑桜","一ノ瀬美空"],["遠藤さくら","池田瑛紗","五百城茉央"]]},
   {num:40,title:"ビリヤニ",zh:"印度香飯",date:"2025年11月26日",total:16,center:["瀬戸口心月","矢田萌華"],fukujin:["池田瑛紗","一ノ瀬美空","井上和","遠藤さくら","賀喜遥香","川﨑桜","久保史緒里","瀬戸口心月","矢田萌華"],fukujinLabel:["池田瑛紗","一ノ瀬美空","井上和","遠藤さくら","賀喜遥香","川﨑桜","久保史緒里","瀬戸口心月（初W-center）","矢田萌華（初W-center）"],back:["梅澤美波","小川彩","岡本姫奈","菅原咲月","筒井あやめ","中西アルノ","弓木奈於"],rows:[["小川彩","弓木奈於","中西アルノ","梅澤美波","菅原咲月","筒井あやめ","岡本姫奈"],["川﨑桜","井上和","久保史緒里","一ノ瀬美空","池田瑛紗"],["賀喜遥香","瀬戸口心月","矢田萌華","遠藤さくら"]]},
@@ -1408,7 +1438,7 @@ const nogiBase=[
   {num:33,title:"おひとりさま天国",zh:"獨自一人的天堂",date:"2023年8月23日",total:20,center:["井上和"],fukujin:["五百城茉央","一ノ瀬美空","井上和","岩本蓮加","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","田村真佑","山下美月","与田祐希"],fukujinLabel:["五百城茉央（初福神）","一ノ瀬美空（初福神）","井上和（初center）","岩本蓮加","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","田村真佑","山下美月","与田祐希"],back:["池田瑛紗","伊藤理々杏","金川紗耶","川﨑桜","柴田柚菜","菅原咲月","筒井あやめ","中村麗乃","弓木奈於"],rows:[["中村麗乃","筒井あやめ","川﨑桜","弓木奈於","池田瑛紗","金川紗耶","菅原咲月","柴田柚菜","伊藤理々杏"],["岩本蓮加","一ノ瀬美空","与田祐希","梅澤美波","五百城茉央","田村真佑"],["山下美月","賀喜遥香","井上和","遠藤さくら","久保史緒里"]]},
   {num:32,title:"人は夢を二度見る",zh:"人們終將再度追夢",date:"2023年3月29日",total:20,center:["久保史緒里","山下美月"],fukujin:["井上和","梅澤美波","遠藤さくら","賀喜遥香","川﨑桜","久保史緒里","菅原咲月","田村真佑","筒井あやめ","山下美月","与田祐希"],fukujinLabel:["井上和（初福神）","梅澤美波","遠藤さくら","賀喜遥香","川﨑桜（初福神）","久保史緒里（W-center）","菅原咲月（初福神）","田村真佑","筒井あやめ","山下美月（W-center）","与田祐希"],back:["五百城茉央","一ノ瀬美空","岩本蓮加","金川紗耶","佐藤璃果","柴田柚菜","早川聖来","松尾美佑","弓木奈於"],rows:[["佐藤璃果","金川紗耶","早川聖来","一ノ瀬美空","松尾美佑","五百城茉央","岩本蓮加","弓木奈於","柴田柚菜"],["菅原咲月","田村真佑","与田祐希","井上和","梅澤美波","筒井あやめ","川﨑桜"],["賀喜遥香","久保史緒里","山下美月","遠藤さくら"]]},
   {num:31,title:"ここにはないもの",zh:"不存在於此的事物",date:"2022年12月7日",total:18,center:["齋藤飛鳥"],fukujin:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香","金川紗耶","久保史緒里","齋藤飛鳥","鈴木絢音","田村真佑","山下美月","与田祐希"],fukujinLabel:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香","金川紗耶（初福神）","久保史緒里","齋藤飛鳥（center）","鈴木絢音（初福神）","田村真佑","山下美月","与田祐希"],back:["岩本蓮加","阪口珠美","柴田柚菜","筒井あやめ","早川聖来","林瑠奈","弓木奈於"],rows:[["柴田柚菜","岩本蓮加","阪口珠美","筒井あやめ","早川聖来","林瑠奈","弓木奈於"],["田村真佑","久保史緒里","梅澤美波","秋元真夏","鈴木絢音","金川紗耶"],["賀喜遥香","遠藤さくら","齋藤飛鳥","山下美月","与田祐希"]]},
-  {num:30,title:"好きというのはロックだぜ！",zh:"喜歡是件搖滾的事！",date:"2022年8月30日",total:19,center:["賀喜遥香"],fukujin:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","齋藤飛鳥","田村真佑","筒井あやめ","山下美月","与田祐希"],fukujinLabel:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香（center）","久保史緒里","齋藤飛鳥","田村真佑（初福神）","筒井あやめ","山下美月","与田祐希"],back:["岩本蓮加","掛橋沙耶香","金川紗耶","佐藤楓","柴田柚菜","鈴木絢音","清宮レイ","樋口日奈","弓木奈於"],rows:[["金川紗耶","清宮レイ","掛橋沙耶香","鈴木絢音","樋口日奈","柴田柚菜","佐藤楓","弓木奈於"],["田村真佑","久保史緒里","梅澤美波","秋元真夏","岩本蓮加","筒井あやめ"],["与田祐希","齋藤飛鳥","賀喜遥香","山下美月","遠藤さくら"]]},
+  {num:30,title:"好きというのはロックだぜ！",zh:"喜歡是件搖滾的事！",date:"2022年8月31日",total:19,center:["賀喜遥香"],fukujin:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","齋藤飛鳥","田村真佑","筒井あやめ","山下美月","与田祐希"],fukujinLabel:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香（center）","久保史緒里","齋藤飛鳥","田村真佑（初福神）","筒井あやめ","山下美月","与田祐希"],back:["岩本蓮加","掛橋沙耶香","金川紗耶","佐藤楓","柴田柚菜","鈴木絢音","清宮レイ","樋口日奈","弓木奈於"],rows:[["金川紗耶","清宮レイ","掛橋沙耶香","鈴木絢音","樋口日奈","柴田柚菜","佐藤楓","弓木奈於"],["田村真佑","久保史緒里","梅澤美波","秋元真夏","岩本蓮加","筒井あやめ"],["与田祐希","齋藤飛鳥","賀喜遥香","山下美月","遠藤さくら"]]},
   {num:29,title:"Actually...",zh:"Actually…",date:"2022年3月23日",total:18,center:["中西アルノ"],fukujin:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","齋藤飛鳥","筒井あやめ","中西アルノ","山下美月","与田祐希"],fukujinLabel:["秋元真夏","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","齋藤飛鳥","筒井あやめ","中西アルノ（初center・初福神）","山下美月","与田祐希"],back:["岩本蓮加","掛橋沙耶香","柴田柚菜","鈴木絢音","清宮レイ","田村真佑","早川聖来","樋口日奈"],rows:[["田村真佑","掛橋沙耶香","清宮レイ","鈴木絢音","樋口日奈","岩本蓮加","柴田柚菜","早川聖来"],["久保史緒里","賀喜遥香","与田祐希","遠藤さくら","筒井あやめ"],["梅澤美波","山下美月","中西アルノ","齋藤飛鳥","秋元真夏"]]},
   {num:28,title:"君に叱られた",zh:"被你罵了",date:"2021年9月22日",total:21,center:["賀喜遥香"],fukujin:["秋元真夏","生田絵梨花","梅澤美波","遠藤さくら","賀喜遥香","久保史緒里","齋藤飛鳥","高山一実","筒井あやめ","星野みなみ","山下美月","与田祐希"],fukujinLabel:["秋元真夏","生田絵梨花","梅澤美波","遠藤さくら","賀喜遥香（center）","久保史緒里","齋藤飛鳥","高山一実","筒井あやめ","星野みなみ","山下美月","与田祐希"],back:["岩本蓮加","掛橋沙耶香","北野日奈子","新内眞衣","鈴木絢音","清宮レイ","田村真佑","早川聖来","樋口日奈"],rows:[["樋口日奈","早川聖来","清宮レイ","北野日奈子","岩本蓮加","鈴木絢音","田村真佑","新内眞衣","掛橋沙耶香"],["筒井あやめ","梅澤美波","星野みなみ","高山一実","生田絵梨花","久保史緒里","秋元真夏"],["遠藤さくら","与田祐希","賀喜遥香","齋藤飛鳥","山下美月"]]},
   {num:27,title:"ごめんねFingers crossed",zh:"對不起Fingers crossed",date:"2021年6月9日",total:20,center:["遠藤さくら"],fukujin:["秋元真夏","生田絵梨花","梅澤美波","遠藤さくら","大園桃子","賀喜遥香","久保史緒里","齋藤飛鳥","星野みなみ","松村沙友理","山下美月","与田祐希"],fukujinLabel:["秋元真夏","生田絵梨花","梅澤美波","遠藤さくら（center）","大園桃子","賀喜遥香","久保史緒里","齋藤飛鳥","星野みなみ","松村沙友理","山下美月","与田祐希"],back:["岩本蓮加","新内眞衣","清宮レイ","高山一実","田村真佑","筒井あやめ","早川聖来","樋口日奈"],rows:[["樋口日奈","早川聖来","筒井あやめ","大園桃子","岩本蓮加","清宮レイ","田村真佑","新内眞衣"],["秋元真夏","梅澤美波","星野みなみ","松村沙友理","生田絵梨花","久保史緒里","高山一実"],["与田祐希","齋藤飛鳥","遠藤さくら","山下美月","賀喜遥香"]]},
@@ -3947,6 +3977,30 @@ function openMemberPanel(g,name){
     });
   }
 
+  // 收錄曲紀錄
+  const st=memberSongStats(g,name);
+  const sh=document.getElementById('mp-song-hdr'), ss=document.getElementById('mp-song-sum');
+  const sl=document.getElementById('mp-song-list'); sl.innerHTML='';
+  const any=st.total>0;
+  sh.style.display=ss.style.display=any?'':'none';
+  if(any){
+    sh.textContent='收錄曲紀錄（'+st.cw+'首'+(st.cwCtr?'，其中Center '+st.cwCtr+'次':'')+'）';
+    ss.textContent='參加曲數合計 '+st.total+' 首　·　表題 '+st.title+'・'+underLabel(g)+' '+st.under+'・收錄曲 '+st.cw
+      +(songsReady?'':'（收錄曲載入中）');
+    st.songs.forEach(x=>{
+      const row=document.createElement('div'); row.className='mp-single mp-song';
+      const label=(x.g!==g?GROUP_NAME[x.g]+' ':'')+'第'+x.num+'張';
+      row.append(elWith('span','mp-num',label,x.g!==g?'width:auto;':''),
+        elWith('span','mp-title',x.e.t));
+      if(x.e.gen)row.append(elWith('span','mp-role sub',x.e.gen.replace('生','')));
+      if(x.isC)row.append(elWith('span','mp-role ctr','Center'));
+      row.title='〈'+x.single.title+'〉收錄・點一下看站位';
+      row.style.cursor='pointer';
+      row.addEventListener('click',()=>{closeMemberPanel();showCwSong(x.g,x.num,x.e.t);});
+      sl.appendChild(row);
+    });
+  }
+
   panel.classList.add('open');
 }
 
@@ -4705,6 +4759,7 @@ let songsReady=false;
 function loadSongs(){
   return fetch('songs.json').then(r=>r.ok?r.json():Promise.reject(new Error(r.status)))
     .then(j=>{SONGS=(j&&j.songs)||{};songsReady=true;renderAll();
+      if(memberPanelOpen&&mpState.g&&mpState.name)openMemberPanel(mpState.g,mpState.name);
       if(document.getElementById('genSongModal').classList.contains('open'))refreshGenSongs();})
     .catch(()=>{songsReady=true;});
 }
@@ -4713,6 +4768,36 @@ function cwSongsOf(g,num){
   return list.filter(e=>(e.r&&e.r.length)||(e.m&&e.m.length));
 }
 function cwMembers(e){return e.r?[].concat.apply([],e.r):(e.m||[]);}
+// ── 成員的參加曲數（表題曲＋Under 曲＋收錄曲）──
+// 日向坂／櫻坂的成員在けやき坂／欅坂時期的收錄曲掛在欅坂的單曲下，一起算。
+const SONG_FAM={nogi:['nogi'],hinata:['hinata','keyaki'],sakura:['sakura','keyaki'],keyaki:['keyaki'],aoba:['aoba']};
+function memberSongStats(g,name){
+  const r={title:0,titleCtr:0,under:0,cw:0,cwCtr:0,songs:[]};
+  getData(g).forEach(d=>{
+    const allM=d.fukujin?[...(d.fukujin||[]),...(d.back||[])]:[].concat.apply([],d.rows||[]);
+    if(allM.includes(name)||(d.center||[]).includes(name)){r.title++;if((d.center||[]).includes(name))r.titleCtr++;}
+    const ul=underListOf(g,d);
+    if(ul&&ul.includes(name))r.under++;
+  });
+  (SONG_FAM[g]||[g]).forEach(sg=>{
+    const per=SONGS[sg]||{};
+    Object.keys(per).forEach(num=>{
+      const d=getData(sg).find(x=>x.num===+num);
+      if(!d)return;
+      // Under 選項已經算過的那首不重複算
+      cwVisible(sg,d).forEach(e=>{
+        if(!cwMembers(e).includes(name))return;
+        const isC=(e.c||[]).includes(name);
+        r.cw++; if(isC)r.cwCtr++;
+        r.songs.push({g:sg,num:+num,single:d,e,isC});
+      });
+    });
+  });
+  r.songs.sort((a,b)=>singleDate(b.single.date)-singleDate(a.single.date)||(a.e.tr||99)-(b.e.tr||99));
+  r.total=r.title+r.under+r.cw;
+  return r;
+}
+
 // 曲名比對時忽略全半形、空白與標點（「Nothing special」「Nothing Special」視為同一首）
 function songKey(t){
   return String(t||'').normalize('NFKC').toLowerCase().replace(/[\s!?.,、。〜~\-・…'’"“”()（）]/g,'');
