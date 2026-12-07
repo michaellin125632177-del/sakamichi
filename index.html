@@ -527,6 +527,16 @@ body.is-guest .edit-only{display:none!important;}
 .aoba-tag{font-size:.74rem;padding:3px 9px;border-radius:10px;border:1px solid #155e75;color:#a5f3fc;}
 .aoba-legend{display:flex;gap:12px;font-size:.7rem;color:#67e8f9;margin-top:6px;}
 .aoba-foot{font-size:.7rem;color:#2e8a9e;margin-top:10px;}
+.hm-wrap{overflow-x:auto;margin-bottom:8px;}
+.hm-grid{display:grid;grid-template-columns:repeat(13,minmax(24px,1fr));grid-auto-rows:minmax(30px,auto);gap:3px;min-width:330px;}
+.hm-tile{border-radius:5px;background:#1a1030;border:1px solid #2a1250;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px 0;line-height:1.1;}
+.hm-tile.empty{opacity:.55;}
+.hm-tile.sel{outline:2px solid #fbbf24;outline-offset:1px;}
+.hm-tile:hover{border-color:#a855f7;}
+.hm-name{font-size:.55rem;color:#e9d5ff;white-space:nowrap;}
+.hm-n{font-size:.7rem;font-weight:700;color:#fff;min-height:.8rem;}
+.hm-abroad .hm-name{font-size:.65rem;}
+.hm-top{font-size:.74rem;color:#c4b5fd;margin-bottom:8px;}
 .bd-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ec4899;margin-left:4px;vertical-align:middle;}
 .rs-list{max-height:52vh;overflow-y:auto;border:1px solid #2a1250;border-radius:8px;}
 .rs-gen{padding:7px 13px;font-size:.74rem;font-weight:700;color:#c084fc;background:#0a0520;position:sticky;top:0;letter-spacing:.5px;border-bottom:1px solid #2a1250;}
@@ -770,6 +780,7 @@ body.is-guest .edit-only{display:none!important;}
     <button class="top-btn" onclick="openRoster()">👤 成員</button>
     <button class="top-btn" id="bd-btn" onclick="openBirthdays()">🎂 生日</button>
     <button class="top-btn" onclick="openGenSongs()">🎵 期別曲</button>
+    <button class="top-btn" onclick="openHomeMap()">🗾 出身地</button>
     <button class="top-btn" id="poll-btn" onclick="openPollModal()">🎯 預測</button>
     <button class="top-btn" id="auth-btn" onclick="toggleAuth()">⏳</button>
   </div>
@@ -1024,6 +1035,31 @@ body.is-guest .edit-only{display:none!important;}
     <div class="rs-list" id="gsg-list"></div>
     <div class="mbtns">
       <button class="btn-cancel" onclick="closeModal('genSongModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 出身地地圖 Modal -->
+<div class="modal" id="homeMapModal">
+  <div class="modal-box">
+    <h2>🗾 出身地地圖</h2>
+    <div class="modal-sub" id="hm-sub">每一格是一個都道府縣，顏色越深人數越多；點格子看是哪些成員</div>
+    <div class="bd-ctl">
+      <select id="hm-group" onchange="refreshHomeMap()">
+        <option value="all">全部團體</option>
+        <option value="nogi">乃木坂46</option>
+        <option value="hinata">日向坂46</option>
+        <option value="sakura">櫻坂46</option>
+        <option value="keyaki">欅坂46</option>
+        <option value="aoba">青葉坂46</option>
+      </select>
+      <label><input type="checkbox" id="hm-grad" checked onchange="refreshHomeMap()"> 包含已畢業</label>
+    </div>
+    <div class="hm-wrap"><div class="hm-grid" id="hm-grid"></div></div>
+    <div class="hm-top" id="hm-top"></div>
+    <div class="rs-list" id="hm-list" style="max-height:34vh;"></div>
+    <div class="mbtns">
+      <button class="btn-cancel" onclick="closeModal('homeMapModal')">關閉</button>
     </div>
   </div>
 </div>
@@ -3668,6 +3704,103 @@ function showCwSong(g,num,title){
   focusSingle(g,num);
 }
 
+// ── 出身地地圖 ──
+// 方塊地圖：每個都道府縣一格，大致照地理位置排（欄, 列）。沖繩放在左下角。
+const PREF_TILES=[
+  ['北海道',12,0],['青森県',11,1],['秋田県',10,2],['岩手県',11,2],['山形県',10,3],['宮城県',11,3],
+  ['石川県',7,4],['富山県',8,4],['新潟県',9,4],['福島県',10,4],
+  ['福井県',6,5],['岐阜県',7,5],['長野県',8,5],['群馬県',9,5],['栃木県',10,5],['茨城県',11,5],
+  ['島根県',2,6],['鳥取県',3,6],['兵庫県',4,6],['京都府',5,6],['滋賀県',6,6],['愛知県',7,6],['山梨県',8,6],['埼玉県',9,6],['東京都',10,6],['千葉県',11,6],
+  ['山口県',1,7],['広島県',2,7],['岡山県',3,7],['大阪府',4,7],['奈良県',5,7],['三重県',6,7],['静岡県',8,7],['神奈川県',9,7],
+  ['佐賀県',0,8],['福岡県',1,8],['愛媛県',3,8],['香川県',4,8],['和歌山県',5,8],
+  ['長崎県',0,9],['熊本県',1,9],['大分県',2,9],['高知県',3,9],['徳島県',4,9],
+  ['鹿児島県',0,10],['宮崎県',1,10],
+  ['沖縄県',0,12]
+];
+const PREF_SET=new Set(PREF_TILES.map(t=>t[0]));
+// '#a855f7' → 'rgba(168,85,247,a)'（不用 color-mix，舊版 Safari 也看得到顏色）
+function hexA(hex,a){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||'');
+  return m?'rgba('+parseInt(m[1],16)+','+parseInt(m[2],16)+','+parseInt(m[3],16)+','+a+')':hex;}
+function prefShort(p){return p==='北海道'?'北海道':p.replace(/[都府県]$/,'');}
+let hmSel=null;   // 目前點開的格子（都道府縣名，或 '海外'）
+function homePeople(group,withGrad){
+  // 跟生日一覽一樣：同一人在欅坂與櫻坂只算一次
+  const seen=new Set(), out=[];
+  (group==='all'?BD_ORDER:[group]).forEach(g=>{
+    const all=getAllMembers(g);
+    Object.keys(all).forEach(name=>{
+      const i=all[name];
+      if(seen.has(name))return;
+      if(i.grad&&!withGrad)return;
+      seen.add(name);
+      const h=(i.home||'').trim();
+      out.push({g,name,grad:!!i.grad,home:h,pref:PREF_SET.has(h)?h:(h?'海外':'')});
+    });
+  });
+  return out;
+}
+function openHomeMap(){
+  hmSel=null;
+  refreshHomeMap();
+  openModal('homeMapModal');
+}
+function refreshHomeMap(){
+  const group=document.getElementById('hm-group').value;
+  const withGrad=document.getElementById('hm-grad').checked;
+  const people=homePeople(group,withGrad);
+  const by={};
+  people.forEach(p=>{if(p.pref)(by[p.pref]=by[p.pref]||[]).push(p);});
+  const max=Math.max(1,...PREF_TILES.map(t=>(by[t[0]]||[]).length));
+  const base=group==='all'?'#a855f7':(G_COLOR[group]||'#a855f7');
+  const grid=document.getElementById('hm-grid'); grid.innerHTML='';
+  PREF_TILES.forEach(([pref,x,y])=>{
+    const n=(by[pref]||[]).length;
+    const t=elWith('div','hm-tile'+(n?'':' empty')+(hmSel===pref?' sel':''));
+    t.style.gridColumn=String(x+1); t.style.gridRow=String(y+1);
+    // 人數越多越不透明；有人的最少也要看得出來
+    if(n)t.style.background=hexA(base,(0.18+0.72*n/max).toFixed(2));
+    t.append(elWith('span','hm-name',prefShort(pref)),elWith('span','hm-n',n?String(n):''));
+    t.title=pref+'：'+n+' 人';
+    t.addEventListener('click',()=>{hmSel=hmSel===pref?null:pref;refreshHomeMap();});
+    grid.appendChild(t);
+  });
+  // 海外
+  const abroad=people.filter(p=>p.pref==='海外');
+  const ab=elWith('div','hm-tile hm-abroad'+(abroad.length?'':' empty')+(hmSel==='海外'?' sel':''));
+  ab.style.gridColumn='8 / span 3'; ab.style.gridRow='11';
+  if(abroad.length)ab.style.background=hexA(base,0.4);
+  ab.append(elWith('span','hm-name','海外'),elWith('span','hm-n',abroad.length?String(abroad.length):''));
+  ab.addEventListener('click',()=>{hmSel=hmSel==='海外'?null:'海外';refreshHomeMap();});
+  grid.appendChild(ab);
+  // 前五名
+  const rank=PREF_TILES.map(t=>[t[0],(by[t[0]]||[]).length]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
+  const known=people.filter(p=>p.pref).length, unknown=people.length-known;
+  document.getElementById('hm-top').textContent=rank.length
+    ?('最多：'+rank.slice(0,5).map(r=>prefShort(r[0])+' '+r[1]).join('・'))
+    :'沒有出身地資料';
+  document.getElementById('hm-sub').textContent=(group==='all'?'全部團體':GROUP_NAME[group])
+    +(withGrad?'（含已畢業）':'（現役）')+'　共 '+known+' 人、'+rank.length+' 個都道府縣'
+    +(abroad.length?'＋海外':'')+(unknown?'　·　未登錄 '+unknown+' 人':'');
+  // 點開的格子
+  const list=document.getElementById('hm-list'); list.innerHTML='';
+  list.style.display=hmSel?'':'none';
+  if(!hmSel)return;
+  const ps=(hmSel==='海外'?abroad:(by[hmSel]||[])).slice()
+    .sort((a,b)=>BD_ORDER.indexOf(a.g)-BD_ORDER.indexOf(b.g)||a.name.localeCompare(b.name,'ja'));
+  list.appendChild(elWith('div','bd-sec',hmSel+'（'+ps.length+' 人）'));
+  if(!ps.length)list.appendChild(elWith('div','bd-item','這裡沒有成員','cursor:default;color:#64748b;justify-content:center;'));
+  ps.forEach(p=>{
+    const it=elWith('div','bd-item');
+    it.append(elWith('span','bd-bar','','background:'+(G_COLOR[p.g]||'#a855f7')),
+      elWith('span','bd-name',p.name),
+      elWith('span','bd-age',hmSel==='海外'?p.home:GROUP_NAME[p.g]));
+    if(p.grad)it.append(elWith('span','rs-badge rs-grad','已畢業'));
+    it.title='查看 '+p.name+' 的個人頁面';
+    it.addEventListener('click',()=>{closeModal('homeMapModal');openMemberPanel(p.g,p.name);});
+    list.appendChild(it);
+  });
+}
+
 // ── 成員生日 ──
 // 同一個人可能同時在欅坂與櫻坂的名冊裡，只列一次（以後來的團為準）
 const BD_ORDER=['nogi','hinata','sakura','aoba','keyaki'];
@@ -5149,12 +5282,12 @@ if(!db){['nogi','hinata','sakura','keyaki','aoba'].forEach(g=>renderG(g));}
 
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 function openModal(id){document.getElementById(id).classList.add('open');}
-['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal'].forEach(id=>{
+['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal','homeMapModal'].forEach(id=>{
   document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModal(id);});
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    ['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal'].forEach(id=>closeModal(id));
+    ['addModal','editModal','manageModal','gSearchModal','memberEditModal','rosterModal','birthdayModal','genSongModal','homeMapModal'].forEach(id=>closeModal(id));
     if(rankPanelOpen)toggleRankPanel();
     if(memberPanelOpen)closeMemberPanel();
   }
