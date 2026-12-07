@@ -302,6 +302,9 @@ body{font-family:'Segoe UI',sans-serif;background:#0e0818;color:#f0e6ff;min-heig
 #mp-body{overflow-y:auto;flex:1;}
 .mp-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;}
 .mp-lbl{color:#7c5cb0;flex-shrink:0;margin-right:12px;}
+.mp-pen{display:inline-flex;align-items:center;gap:4px;margin-left:8px;}
+.mp-pen:first-child{margin-left:0;}
+.mp-sw{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.35);flex-shrink:0;}
 .mp-val{color:#e9d5ff;text-align:right;font-weight:600;}
 .mp-single{padding:7px 14px;border-bottom:1px solid rgba(255,255,255,.04);font-size:.78rem;display:flex;align-items:center;gap:6px;}
 .mp-single:hover{background:rgba(255,255,255,.025);}
@@ -982,6 +985,10 @@ body.is-guest .edit-only{display:none!important;}
     <div class="me-field">
       <label>暱稱 <span style="font-weight:400;color:#5a4070;">（可留空，多個用「、」隔開）</span></label>
       <input type="text" id="me-nick" placeholder="例：なぎちゃん、なぎ">
+    </div>
+    <div class="me-field">
+      <label>應援色 <span style="font-weight:400;color:#5a4070;">（可留空，用「、」隔開，日文或中文色名都可以）</span></label>
+      <input type="text" id="me-pen" placeholder="例：ホワイト、グリーン">
     </div>
     <div class="me-field">
       <label>出身地 <span style="font-weight:400;color:#5a4070;">（可留空）</span></label>
@@ -2982,214 +2989,214 @@ async function seedDatabase(){
 // ── 成員資料庫 ──
 const memberDB={
   nogi:{
-    '秋元真夏':{bday:'1993-08-20',joined:'2011-08-21',gen:1,grad:'2023-02-26',ig:'manatsu.akimoto_official',home:'埼玉県',ht:156,blood:'B',nick:'まなったん'},
-    '生田絵梨花':{bday:'1997-01-22',joined:'2011-08-21',gen:1,grad:'2021-12-31',ig:'ikutaerika.official',home:'ドイツ（デュッセルドルフ）',ht:160,blood:'A',nick:'いくちゃん'},
-    '生駒里奈':{bday:'1995-12-29',joined:'2011-08-21',gen:1,grad:'2018-05-06',ig:'ikomarina_1229',home:'秋田県',ht:153,blood:'AB',nick:'いこまちゃん'},
-    '伊藤万理華':{bday:'1996-02-20',joined:'2011-08-21',gen:1,grad:'2017-12-23',home:'神奈川県',ht:158,blood:'O',nick:'まりっか'},
-    '伊藤寧々':{bday:'1995-12-12',joined:'2011-08-21',gen:1,grad:'2014-10-19',ig:'12neneito12',home:'岐阜県',ht:149,blood:'B',nick:'ねねころ'},
-    '井上小百合':{bday:'1994-12-14',joined:'2011-08-21',gen:1,grad:'2020-04-27',ig:'sayuri_inoue.official',home:'埼玉県',ht:156,blood:'B',nick:'さゆにゃん'},
+    '秋元真夏':{bday:'1993-08-20',joined:'2011-08-21',gen:1,grad:'2023-02-26',ig:'manatsu.akimoto_official',home:'埼玉県',ht:156,blood:'B',nick:'まなったん',pen:['ピンク','赤']},
+    '生田絵梨花':{bday:'1997-01-22',joined:'2011-08-21',gen:1,grad:'2021-12-31',ig:'ikutaerika.official',home:'ドイツ（デュッセルドルフ）',ht:160,blood:'A',nick:'いくちゃん',pen:['黄色','黄色']},
+    '生駒里奈':{bday:'1995-12-29',joined:'2011-08-21',gen:1,grad:'2018-05-06',ig:'ikomarina_1229',home:'秋田県',ht:153,blood:'AB',nick:'いこまちゃん',pen:['青','紫']},
+    '伊藤万理華':{bday:'1996-02-20',joined:'2011-08-21',gen:1,grad:'2017-12-23',home:'神奈川県',ht:158,blood:'O',nick:'まりっか',pen:['緑','紫']},
+    '伊藤寧々':{bday:'1995-12-12',joined:'2011-08-21',gen:1,grad:'2014-10-19',ig:'12neneito12',home:'岐阜県',ht:149,blood:'B',nick:'ねねころ',pen:['ピンク','オレンジ']},
+    '井上小百合':{bday:'1994-12-14',joined:'2011-08-21',gen:1,grad:'2020-04-27',ig:'sayuri_inoue.official',home:'埼玉県',ht:156,blood:'B',nick:'さゆにゃん',pen:['白','白']},
     '岩瀬佑美子':{bday:'1990-06-12',joined:'2011-08-21',gen:1,grad:'2012-11-18',home:'埼玉県',ht:153,blood:'A',nick:'ゆみ姉'},
     '市来玲奈':{bday:'1996-01-22',joined:'2011-08-21',gen:1,grad:'2014-07-21',home:'千葉県',nick:'れなりん'},
-    '衛藤美彩':{bday:'1993-01-04',joined:'2011-08-21',gen:1,grad:'2019-03-31',ig:'misa_eto_official',home:'大分県',ht:163,blood:'AB',nick:'みさみさ'},
-    '川後陽菜':{bday:'1998-03-22',joined:'2011-08-21',gen:1,grad:'2018-12-20',ig:'hina_kawago',home:'長崎県',ht:161,blood:'O',nick:'ひなぴょん、川後P'},
-    '川村真洋':{bday:'1995-07-23',joined:'2011-08-21',gen:1,grad:'2018-03-31',ig:'mahiro_kawamura_official',home:'大阪府',ht:158,blood:'A',nick:'ろってぃー'},
-    '齋藤飛鳥':{bday:'1998-08-10',joined:'2011-08-21',gen:1,grad:'2022-12-31',ig:'asuka.3110.official',home:'東京都',ht:158,blood:'O',nick:'あしゅ、飛鳥ちゃん'},
-    '斉藤優里':{bday:'1993-07-20',joined:'2011-08-21',gen:1,grad:'2019-06-30',ig:'yuuri_3ito',home:'東京都',ht:157,blood:'O',nick:'ゆったん'},
-    '斎藤ちはる':{bday:'1997-02-17',joined:'2011-08-21',gen:1,grad:'2018-07-16',ig:'chiharu_saito_ex',home:'埼玉県',ht:167,blood:'A',nick:'ちーちゃん'},
-    '桜井玲香':{bday:'1994-05-16',joined:'2011-08-21',gen:1,grad:'2019-09-01',ig:'reika_s16',home:'神奈川県',ht:157,blood:'A',nick:'れいか'},
-    '白石麻衣':{bday:'1992-08-20',joined:'2011-08-21',gen:1,grad:'2020-10-28',ig:'m.shiraishi.official',home:'群馬県',ht:162,blood:'A',nick:'まいやん'},
-    '高山一実':{bday:'1994-02-08',joined:'2011-08-21',gen:1,grad:'2021-11-21',ig:'takayama.kazumi.official',home:'千葉県',ht:162,blood:'A',nick:'かずみん'},
-    '中田花奈':{bday:'1994-08-06',joined:'2011-08-21',gen:1,grad:'2020-10-25',home:'埼玉県',ht:158,blood:'A',nick:'かなりん'},
-    '中元日芽香':{bday:'1996-04-13',joined:'2011-08-21',gen:1,grad:'2017-11-19',home:'広島県',ht:161,blood:'O',nick:'ひめたん'},
-    '西野七瀬':{bday:'1994-05-25',joined:'2011-08-21',gen:1,grad:'2018-12-31',ig:'nishino.nanase.official',home:'大阪府',ht:159,blood:'O',nick:'なぁちゃん、ななせまる、にゃー'},
-    '能條愛未':{bday:'1994-10-18',joined:'2011-08-21',gen:1,grad:'2018-12-15',ig:'noujoami_official',home:'神奈川県',ht:162,blood:'A',nick:'あみあみ、じょーさん'},
-    '永島聖羅':{bday:'1994-05-19',joined:'2011-08-21',gen:1,grad:'2016-03-20',ig:'seira_nagashima',home:'愛知県',ht:159,blood:'O',nick:'せいらりん'},
-    '橋本奈々未':{bday:'1993-02-20',joined:'2011-08-21',gen:1,grad:'2017-02-20',home:'北海道',ht:163,blood:'B',nick:'ななみん'},
-    '畠中清羅':{bday:'1995-12-05',joined:'2011-08-21',gen:1,grad:'2015-04-04',ig:'seira_hatanaka',home:'大分県',ht:150,blood:'B',nick:'せいたん'},
-    '樋口日奈':{bday:'1998-01-31',joined:'2011-08-21',gen:1,grad:'2022-10-31',home:'東京都',ht:161,blood:'A',nick:'ひなちま'},
-    '深川麻衣':{bday:'1991-03-29',joined:'2011-08-21',gen:1,grad:'2016-06-16',ig:'fukagawamai.official',home:'静岡県',ht:162,blood:'O',nick:'まいまい'},
-    '星野みなみ':{bday:'1998-02-06',joined:'2011-08-21',gen:1,grad:'2022-02-12',home:'千葉県',ht:155,blood:'B',nick:'みなみ'},
-    '松村沙友理':{bday:'1992-08-27',joined:'2011-08-21',gen:1,grad:'2021-07-13',ig:'matsumura_sayuri_official',home:'大阪府',ht:164,blood:'B',nick:'さゆりん、まっちゅん'},
-    '和田まあや':{bday:'1998-04-23',joined:'2011-08-21',gen:1,grad:'2022-12-04',ig:'wada_maaya_official',home:'広島県',ht:161,blood:'O',nick:'まあや'},
-    '若月佑美':{bday:'1994-06-27',joined:'2011-08-21',gen:1,grad:'2018-11-30',ig:'yumi_wakatsuki_official',home:'静岡県',blood:'O',nick:'若様、わか'},
-    '大和里菜':{bday:'1994-12-14',joined:'2011-08-21',gen:1,grad:'2014-12-15',home:'宮城県',ht:162,blood:'O',nick:'—'},
+    '衛藤美彩':{bday:'1993-01-04',joined:'2011-08-21',gen:1,grad:'2019-03-31',ig:'misa_eto_official',home:'大分県',ht:163,blood:'AB',nick:'みさみさ',pen:['赤','赤']},
+    '川後陽菜':{bday:'1998-03-22',joined:'2011-08-21',gen:1,grad:'2018-12-20',ig:'hina_kawago',home:'長崎県',ht:161,blood:'O',nick:'ひなぴょん、川後P',pen:['赤','赤']},
+    '川村真洋':{bday:'1995-07-23',joined:'2011-08-21',gen:1,grad:'2018-03-31',ig:'mahiro_kawamura_official',home:'大阪府',ht:158,blood:'A',nick:'ろってぃー',pen:['白','赤']},
+    '齋藤飛鳥':{bday:'1998-08-10',joined:'2011-08-21',gen:1,grad:'2022-12-31',ig:'asuka.3110.official',home:'東京都',ht:158,blood:'O',nick:'あしゅ、飛鳥ちゃん',pen:['白','水色']},
+    '斉藤優里':{bday:'1993-07-20',joined:'2011-08-21',gen:1,grad:'2019-06-30',ig:'yuuri_3ito',home:'東京都',ht:157,blood:'O',nick:'ゆったん',pen:['白','ピンク']},
+    '斎藤ちはる':{bday:'1997-02-17',joined:'2011-08-21',gen:1,grad:'2018-07-16',ig:'chiharu_saito_ex',home:'埼玉県',ht:167,blood:'A',nick:'ちーちゃん',pen:['青','赤']},
+    '桜井玲香':{bday:'1994-05-16',joined:'2011-08-21',gen:1,grad:'2019-09-01',ig:'reika_s16',home:'神奈川県',ht:157,blood:'A',nick:'れいか',pen:['ピンク','赤']},
+    '白石麻衣':{bday:'1992-08-20',joined:'2011-08-21',gen:1,grad:'2020-10-28',ig:'m.shiraishi.official',home:'群馬県',ht:162,blood:'A',nick:'まいやん',pen:['水色','水色']},
+    '高山一実':{bday:'1994-02-08',joined:'2011-08-21',gen:1,grad:'2021-11-21',ig:'takayama.kazumi.official',home:'千葉県',ht:162,blood:'A',nick:'かずみん',pen:['ピンク','水色']},
+    '中田花奈':{bday:'1994-08-06',joined:'2011-08-21',gen:1,grad:'2020-10-25',home:'埼玉県',ht:158,blood:'A',nick:'かなりん',pen:['白','黒']},
+    '中元日芽香':{bday:'1996-04-13',joined:'2011-08-21',gen:1,grad:'2017-11-19',home:'広島県',ht:161,blood:'O',nick:'ひめたん',pen:['ピンク','ピンク']},
+    '西野七瀬':{bday:'1994-05-25',joined:'2011-08-21',gen:1,grad:'2018-12-31',ig:'nishino.nanase.official',home:'大阪府',ht:159,blood:'O',nick:'なぁちゃん、ななせまる、にゃー',pen:['白','緑']},
+    '能條愛未':{bday:'1994-10-18',joined:'2011-08-21',gen:1,grad:'2018-12-15',ig:'noujoami_official',home:'神奈川県',ht:162,blood:'A',nick:'あみあみ、じょーさん',pen:['オレンジ','オレンジ']},
+    '永島聖羅':{bday:'1994-05-19',joined:'2011-08-21',gen:1,grad:'2016-03-20',ig:'seira_nagashima',home:'愛知県',ht:159,blood:'O',nick:'せいらりん',pen:['黄色','黄色']},
+    '橋本奈々未':{bday:'1993-02-20',joined:'2011-08-21',gen:1,grad:'2017-02-20',home:'北海道',ht:163,blood:'B',nick:'ななみん',pen:['緑','緑']},
+    '畠中清羅':{bday:'1995-12-05',joined:'2011-08-21',gen:1,grad:'2015-04-04',ig:'seira_hatanaka',home:'大分県',ht:150,blood:'B',nick:'せいたん',pen:['ピンク','青']},
+    '樋口日奈':{bday:'1998-01-31',joined:'2011-08-21',gen:1,grad:'2022-10-31',home:'東京都',ht:161,blood:'A',nick:'ひなちま',pen:['オレンジ','紫']},
+    '深川麻衣':{bday:'1991-03-29',joined:'2011-08-21',gen:1,grad:'2016-06-16',ig:'fukagawamai.official',home:'静岡県',ht:162,blood:'O',nick:'まいまい',pen:['緑','紫']},
+    '星野みなみ':{bday:'1998-02-06',joined:'2011-08-21',gen:1,grad:'2022-02-12',home:'千葉県',ht:155,blood:'B',nick:'みなみ',pen:['白','白']},
+    '松村沙友理':{bday:'1992-08-27',joined:'2011-08-21',gen:1,grad:'2021-07-13',ig:'matsumura_sayuri_official',home:'大阪府',ht:164,blood:'B',nick:'さゆりん、まっちゅん',pen:['赤','赤']},
+    '和田まあや':{bday:'1998-04-23',joined:'2011-08-21',gen:1,grad:'2022-12-04',ig:'wada_maaya_official',home:'広島県',ht:161,blood:'O',nick:'まあや',pen:['オレンジ','黄色']},
+    '若月佑美':{bday:'1994-06-27',joined:'2011-08-21',gen:1,grad:'2018-11-30',ig:'yumi_wakatsuki_official',home:'静岡県',blood:'O',nick:'若様、わか',pen:['青','青']},
+    '大和里菜':{bday:'1994-12-14',joined:'2011-08-21',gen:1,grad:'2014-12-15',home:'宮城県',ht:162,blood:'O',nick:'—',pen:['ピンク','白']},
     '宮澤成良':{bday:'1993-10-29',joined:'2011-08-21',gen:1,grad:'2013-11-17',ig:'seira_miyazawa',home:'千葉県',ht:168,blood:'O',nick:'せっちゃん'},
     '山本穂乃香':{bday:'1998-03-31',joined:'2011-08-21',gen:1,grad:'2011-09-22',home:'愛知県',ht:162,blood:'O',nick:'—'},
     '吉本彩華':{bday:'1996-08-18',joined:'2011-08-21',gen:1,grad:'2011-09-22',home:'熊本県',ht:147,blood:'A',nick:'—'},
     '安藤美雲':{bday:'1993-05-21',joined:'2011-08-21',gen:1,grad:'2013-06-16',home:'神奈川県',ht:156,blood:'O',nick:'—'},
-    '柏幸奈':{bday:'1994-08-12',joined:'2011-08-21',gen:1,grad:'2013-11-17',home:'神奈川県',ht:160,blood:'B',nick:'ゆっきーな'},
-    '伊藤純奈':{bday:'1998-11-30',joined:'2013-03-28',gen:2,grad:'2021-08-31',home:'神奈川県',ht:166,blood:'A',nick:'じゅんな'},
-    '伊藤かりん':{bday:'1993-05-26',joined:'2013-03-28',gen:2,grad:'2019-05-24',ig:'karin___ito',home:'神奈川県',ht:154,blood:'O',nick:'かりん'},
-    '北野日奈子':{bday:'1996-07-17',joined:'2013-03-28',gen:2,grad:'2022-04-30',ig:'kitanohinako_official',home:'北海道',ht:158,blood:'O',nick:'ひなこ'},
-    '佐々木琴子':{bday:'1998-08-28',joined:'2013-03-28',gen:2,grad:'2020-03-31',ig:'sasaki_kotoko828',home:'埼玉県',ht:163,blood:'A',nick:'ことこ'},
-    '相楽伊織':{bday:'1997-11-26',joined:'2013-03-28',gen:2,grad:'2018-07-16',ig:'_iorisagara264_',home:'埼玉県',ht:164,blood:'O',nick:'いおり'},
-    '新内眞衣':{bday:'1992-01-22',joined:'2013-03-28',gen:2,grad:'2022-02-10',home:'埼玉県',ht:165,blood:'B',nick:'まいちゅん'},
-    '鈴木絢音':{bday:'1999-03-05',joined:'2013-03-28',gen:2,grad:'2023-03-28',ig:'ayane.suzuki_official',home:'秋田県',ht:161,blood:'O',nick:'あやね'},
-    '寺田蘭世':{bday:'1998-09-23',joined:'2013-03-28',gen:2,grad:'2021-12-12',ig:'terada.ranze.official',home:'東京都',ht:155,blood:'不明',nick:'らんぜ'},
-    '堀未央奈':{bday:'1996-10-15',joined:'2013-03-28',gen:2,grad:'2021-03-28',ig:'horimiona_official',home:'岐阜県',ht:162,blood:'O',nick:'みおな'},
-    '山崎怜奈':{bday:'1997-05-21',joined:'2013-03-28',gen:2,grad:'2022-07-17',ig:'rena_yamazaki.official',home:'東京都',ht:164,blood:'B',nick:'れなち'},
-    '渡辺みり愛':{bday:'1999-11-01',joined:'2013-03-28',gen:2,grad:'2021-08-31',home:'東京都',ht:153,blood:'O',nick:'みりあ'},
+    '柏幸奈':{bday:'1994-08-12',joined:'2011-08-21',gen:1,grad:'2013-11-17',home:'神奈川県',ht:160,blood:'B',nick:'ゆっきーな',pen:['ピンク','ピンク']},
+    '伊藤純奈':{bday:'1998-11-30',joined:'2013-03-28',gen:2,grad:'2021-08-31',home:'神奈川県',ht:166,blood:'A',nick:'じゅんな',pen:['ピンク','水色']},
+    '伊藤かりん':{bday:'1993-05-26',joined:'2013-03-28',gen:2,grad:'2019-05-24',ig:'karin___ito',home:'神奈川県',ht:154,blood:'O',nick:'かりん',pen:['緑','紫']},
+    '北野日奈子':{bday:'1996-07-17',joined:'2013-03-28',gen:2,grad:'2022-04-30',ig:'kitanohinako_official',home:'北海道',ht:158,blood:'O',nick:'ひなこ',pen:['ピンク','黄緑']},
+    '佐々木琴子':{bday:'1998-08-28',joined:'2013-03-28',gen:2,grad:'2020-03-31',ig:'sasaki_kotoko828',home:'埼玉県',ht:163,blood:'A',nick:'ことこ',pen:['青','緑']},
+    '相楽伊織':{bday:'1997-11-26',joined:'2013-03-28',gen:2,grad:'2018-07-16',ig:'_iorisagara264_',home:'埼玉県',ht:164,blood:'O',nick:'いおり',pen:['緑','オレンジ']},
+    '新内眞衣':{bday:'1992-01-22',joined:'2013-03-28',gen:2,grad:'2022-02-10',home:'埼玉県',ht:165,blood:'B',nick:'まいちゅん',pen:['青','紫']},
+    '鈴木絢音':{bday:'1999-03-05',joined:'2013-03-28',gen:2,grad:'2023-03-28',ig:'ayane.suzuki_official',home:'秋田県',ht:161,blood:'O',nick:'あやね',pen:['白','紫']},
+    '寺田蘭世':{bday:'1998-09-23',joined:'2013-03-28',gen:2,grad:'2021-12-12',ig:'terada.ranze.official',home:'東京都',ht:155,blood:'不明',nick:'らんぜ',pen:['白','赤']},
+    '堀未央奈':{bday:'1996-10-15',joined:'2013-03-28',gen:2,grad:'2021-03-28',ig:'horimiona_official',home:'岐阜県',ht:162,blood:'O',nick:'みおな',pen:['白','オレンジ']},
+    '山崎怜奈':{bday:'1997-05-21',joined:'2013-03-28',gen:2,grad:'2022-07-17',ig:'rena_yamazaki.official',home:'東京都',ht:164,blood:'B',nick:'れなち',pen:['白','黄色']},
+    '渡辺みり愛':{bday:'1999-11-01',joined:'2013-03-28',gen:2,grad:'2021-08-31',home:'東京都',ht:153,blood:'O',nick:'みりあ',pen:['黄色','黄緑']},
     '西川七海':{bday:'1993-07-03',joined:'2013-03-28',gen:2,grad:'2014-03-22',home:'東京都',ht:165,blood:'A',nick:'ななつん'},
-    '矢田里沙子':{bday:'1995-03-08',joined:'2013-03-28',gen:2,grad:'2014-10-18',home:'埼玉県',ht:158,blood:'A',nick:'りさこ'},
-    '米徳京花':{bday:'1999-04-14',joined:'2013-03-28',gen:2,grad:'2014-10-18',home:'神奈川県',ht:163,blood:'AB',nick:'きょうか'},
-    '伊藤理々杏':{bday:'2002-10-08',joined:'2016-09-04',gen:3,ig:'riria.ito_official',home:'沖縄県',ht:154,blood:'B',nick:'りりあ、りりあん'},
-    '岩本蓮加':{bday:'2004-02-02',joined:'2016-09-04',gen:3,ig:'renka.i_official',home:'東京都',ht:159,blood:'B',nick:'れんか、れんたん'},
-    '梅澤美波':{bday:'1999-01-06',joined:'2016-09-04',gen:3,grad:'2026-05-21',ig:'ume_minami.official',home:'神奈川県',ht:170,blood:'A',nick:'うめ、うめちゃん、みなみん'},
-    '大園桃子':{bday:'1999-09-13',joined:'2016-09-04',gen:3,grad:'2021-09-04',ig:'o.momoko_official',home:'鹿児島県',blood:'O',nick:'ももちゃん、ももこ'},
-    '久保史緒里':{bday:'2001-07-14',joined:'2016-09-04',gen:3,grad:'2025-11-27',ig:'kubo.shiori.official',home:'宮城県',ht:161,blood:'O',nick:'くぼちゃん、しーちゃん、くぼし'},
-    '阪口珠美':{bday:'2001-11-10',joined:'2016-09-04',gen:3,grad:'2024-07-15',ig:'tamami__official',home:'東京都',ht:161,blood:'A',nick:'たまちゃん'},
-    '佐藤楓':{bday:'1998-03-23',joined:'2016-09-04',gen:3,grad:'2025-05-06',home:'愛知県',ht:161,blood:'A',nick:'でんちゃん'},
-    '中村麗乃':{bday:'2001-09-27',joined:'2016-09-04',gen:3,grad:'2025-06-26',ig:'n.reno_official',home:'東京都',ht:167,blood:'不明',nick:'れの、れのちゃん'},
-    '向井葉月':{bday:'1999-08-23',joined:'2016-09-04',gen:3,grad:'2024-12-31',home:'東京都',ht:152,blood:'A',nick:'はづき'},
-    '山下美月':{bday:'1999-07-26',joined:'2016-09-04',gen:3,grad:'2024-05-12',ig:'mizuki.yamashita.official',home:'東京都',ht:160,blood:'O',nick:'づっきー、みづき、やま'},
-    '吉田綾乃クリスティー':{bday:'1995-09-06',joined:'2016-09-04',gen:3,grad:'2026-08-09',ig:'y.ayanochristie.official',home:'大分県',ht:161,blood:'A',nick:'あやてぃー、あやちゃん'},
-    '与田祐希':{bday:'2000-05-05',joined:'2016-09-04',gen:3,grad:'2025-02-23',ig:'yodayuuki_oimo',home:'福岡県',ht:153,blood:'O',nick:'よだちゃん、よだっちょ'},
-    '遠藤さくら':{bday:'2001-10-03',joined:'2018-12-03',gen:4,home:'愛知県',ht:164,blood:'O',nick:'さくちゃん'},
-    '賀喜遥香':{bday:'2001-08-08',joined:'2018-12-03',gen:4,ig:'kaki.haruka88_official',home:'栃木県',ht:166,blood:'A',nick:'かっきー'},
-    '金川紗耶':{bday:'2001-10-31',joined:'2018-12-03',gen:4,ig:'saya.kanagawa_official',home:'北海道',ht:165,blood:'O',nick:'やんちゃん'},
-    '黒見明香':{bday:'2004-01-19',joined:'2018-12-03',gen:4,ig:'kuromi_haruka',home:'東京都',ht:163,blood:'O',nick:'くろみん'},
-    '清宮レイ':{bday:'2003-08-01',joined:'2018-12-03',gen:4,grad:'2024-07-17',ig:'seimiyarei_official',home:'埼玉県',ht:164,blood:'O',nick:'レイちゃん'},
-    '佐藤璃果':{bday:'2001-08-09',joined:'2018-12-03',gen:4,grad:'2026-05-02',ig:'lica_sato_official',home:'岩手県',ht:160,blood:'B',nick:'りかちゃん'},
-    '柴田柚菜':{bday:'2003-03-03',joined:'2018-12-03',gen:4,home:'千葉県',ht:160,blood:'A',nick:'ゆんちゃん'},
-    '田村真佑':{bday:'1999-01-12',joined:'2018-12-03',gen:4,ig:'tamuramayuofficial',home:'埼玉県',ht:160,blood:'A',nick:'まゆたん'},
-    '筒井あやめ':{bday:'2004-06-08',joined:'2018-12-03',gen:4,ig:'ayame.tsutsui.official',home:'愛知県',ht:160,blood:'O',nick:'あやめん'},
-    '早川聖来':{bday:'2000-08-24',joined:'2018-12-03',gen:4,grad:'2023-08-24',home:'大阪府',ht:164,blood:'A',nick:'せーら'},
-    '林瑠奈':{bday:'2003-10-02',joined:'2018-12-03',gen:4,ig:'hayashi.runa_honmonogram',home:'神奈川県',ht:164,blood:'O',nick:'るなぴ'},
-    '松尾美佑':{bday:'2004-01-03',joined:'2018-12-03',gen:4,grad:'2025-12-31',home:'千葉県',ht:167,blood:'O',nick:'みゆちゃん'},
-    '矢久保美緒':{bday:'2002-08-14',joined:'2018-12-03',gen:4,grad:'2025-12-31',ig:'mio.yakubo_official',home:'東京都',ht:153,blood:'B',nick:'みっちゃん'},
-    '弓木奈於':{bday:'1999-02-03',joined:'2018-12-03',gen:4,ig:'nao.yumiki_official',home:'京都府',ht:165,blood:'A',nick:'ゆみっきー'},
-    '北川悠理':{bday:'2001-08-08',joined:'2018-12-03',gen:4,grad:'2023-06-30',ig:'yuri_kitagawa.official',home:'米国（カリフォルニア州）',ht:165,blood:'不明',nick:'ゆりちゃん'},
-    '掛橋沙耶香':{bday:'2002-11-20',joined:'2018-12-03',gen:4,grad:'2024-08-19',home:'岡山県',ht:154,blood:'B',nick:'さぁちゃん'},
-    '五百城茉央':{bday:'2005-07-29',joined:'2022-02-01',gen:5,ig:'mao.ioki.official',home:'兵庫県',ht:166,blood:'O',nick:'まおちゃん、いおちゃん'},
-    '一ノ瀬美空':{bday:'2003-05-24',joined:'2022-02-01',gen:5,ig:'miku.ichinose_official',home:'福岡県',ht:156,blood:'B',nick:'みーきゅん、みくちゃん'},
-    '池田瑛紗':{bday:'2002-05-12',joined:'2022-02-01',gen:5,ig:'teresaikedaofficial',home:'東京都',ht:162,blood:'不明',nick:'てれさ、てれぱん'},
-    '井上和':{bday:'2005-02-17',joined:'2022-02-01',gen:5,ig:'nagi.i_official',home:'神奈川県',ht:158,blood:'B',nick:'なぎちゃん、にゃぎ'},
-    '岡本姫奈':{bday:'2003-12-17',joined:'2022-02-01',gen:5,ig:'okamotohina_official',home:'愛知県',ht:160,blood:'A',nick:'ひなちゃん、ひーちゃん'},
-    '小川彩':{bday:'2007-06-27',joined:'2022-02-01',gen:5,home:'千葉県',ht:154,blood:'B',nick:'あーや'},
-    '奥田いろは':{bday:'2005-08-20',joined:'2022-02-01',gen:5,ig:'iroha_okuda_official',home:'千葉県',ht:157,blood:'A',nick:'いろは'},
-    '川﨑桜':{bday:'2003-04-17',joined:'2022-02-01',gen:5,ig:'sakurakawasaki.official',home:'神奈川県',ht:155,blood:'不明',nick:'さくたん'},
-    '菅原咲月':{bday:'2005-10-31',joined:'2022-02-01',gen:5,ig:'satsukisugawara_official',home:'千葉県',ht:158.5,blood:'A',nick:'さっちゃん、さつき、小吉'},
-    '冨里奈央':{bday:'2006-09-18',joined:'2022-02-01',gen:5,home:'千葉県',ht:164,blood:'O',nick:'なおなお、なおちゃん'},
-    '中西アルノ':{bday:'2003-03-17',joined:'2022-02-01',gen:5,ig:'nakanishi_aruno_official',home:'千葉県',ht:157,blood:'A',nick:'あるの、アルル'},
-    '愛宕心響':{bday:'2005-09-17',joined:'2025-02-05',gen:6,home:'兵庫県',ht:160,blood:'不明',nick:'ここねん'},
-    '大越ひなの':{bday:'2004-12-01',joined:'2025-02-05',gen:6,home:'静岡県',ht:164,blood:'B',nick:'ひなの'},
-    '小津玲奈':{bday:'2007-04-17',joined:'2025-02-05',gen:6,home:'東京都',ht:155,blood:'AB',nick:'おづちゃん'},
-    '海邉朱莉':{bday:'2007-02-14',joined:'2025-02-05',gen:6,home:'兵庫県',ht:166,blood:'O',nick:'あかり'},
-    '川端晃菜':{bday:'2011-01-14',joined:'2025-02-05',gen:6,home:'東京都',ht:156,blood:'B',nick:'ひーつん'},
-    '鈴木佑捺':{bday:'2006-05-18',joined:'2025-02-05',gen:6,home:'山梨県',ht:157,blood:'AB',nick:'ゆうな'},
-    '瀬戸口心月':{bday:'2005-07-16',joined:'2025-02-05',gen:6,home:'鹿児島県',ht:153,blood:'A',nick:'みつき'},
-    '長嶋凛桜':{bday:'2007-05-25',joined:'2025-02-05',gen:6,home:'北海道',ht:157,blood:'A',nick:'りおたん'},
-    '増田三莉音':{bday:'2009-11-01',joined:'2025-02-05',gen:6,home:'大阪府',ht:156,blood:'O',nick:'みりね'},
-    '森平麗心':{bday:'2008-10-05',joined:'2025-02-05',gen:6,home:'東京都',ht:156,blood:'A',nick:'うるみん'},
-    '矢田萌華':{bday:'2008-01-27',joined:'2025-02-05',gen:6,home:'秋田県',ht:161,blood:'B',nick:'やだちゃん'},
+    '矢田里沙子':{bday:'1995-03-08',joined:'2013-03-28',gen:2,grad:'2014-10-18',home:'埼玉県',ht:158,blood:'A',nick:'りさこ',pen:['ピンク','ピンク']},
+    '米徳京花':{bday:'1999-04-14',joined:'2013-03-28',gen:2,grad:'2014-10-18',home:'神奈川県',ht:163,blood:'AB',nick:'きょうか',pen:['水色','青']},
+    '伊藤理々杏':{bday:'2002-10-08',joined:'2016-09-04',gen:3,ig:'riria.ito_official',home:'沖縄県',ht:154,blood:'B',nick:'りりあ、りりあん',pen:['紫','赤']},
+    '岩本蓮加':{bday:'2004-02-02',joined:'2016-09-04',gen:3,ig:'renka.i_official',home:'東京都',ht:159,blood:'B',nick:'れんか、れんたん',pen:['ピンク','赤']},
+    '梅澤美波':{bday:'1999-01-06',joined:'2016-09-04',gen:3,grad:'2026-05-21',ig:'ume_minami.official',home:'神奈川県',ht:170,blood:'A',nick:'うめ、うめちゃん、みなみん',pen:['青','水色']},
+    '大園桃子':{bday:'1999-09-13',joined:'2016-09-04',gen:3,grad:'2021-09-04',ig:'o.momoko_official',home:'鹿児島県',blood:'O',nick:'ももちゃん、ももこ',pen:['ピンク','緑']},
+    '久保史緒里':{bday:'2001-07-14',joined:'2016-09-04',gen:3,grad:'2025-11-27',ig:'kubo.shiori.official',home:'宮城県',ht:161,blood:'O',nick:'くぼちゃん、しーちゃん、くぼし',pen:['水色','黄色']},
+    '阪口珠美':{bday:'2001-11-10',joined:'2016-09-04',gen:3,grad:'2024-07-15',ig:'tamami__official',home:'東京都',ht:161,blood:'A',nick:'たまちゃん',pen:['紫','黄色']},
+    '佐藤楓':{bday:'1998-03-23',joined:'2016-09-04',gen:3,grad:'2025-05-06',home:'愛知県',ht:161,blood:'A',nick:'でんちゃん',pen:['赤','赤']},
+    '中村麗乃':{bday:'2001-09-27',joined:'2016-09-04',gen:3,grad:'2025-06-26',ig:'n.reno_official',home:'東京都',ht:167,blood:'不明',nick:'れの、れのちゃん',pen:['青','白']},
+    '向井葉月':{bday:'1999-08-23',joined:'2016-09-04',gen:3,grad:'2024-12-31',home:'東京都',ht:152,blood:'A',nick:'はづき',pen:['黄色','黄色']},
+    '山下美月':{bday:'1999-07-26',joined:'2016-09-04',gen:3,grad:'2024-05-12',ig:'mizuki.yamashita.official',home:'東京都',ht:160,blood:'O',nick:'づっきー、みづき、やま',pen:['青','黄色']},
+    '吉田綾乃クリスティー':{bday:'1995-09-06',joined:'2016-09-04',gen:3,grad:'2026-08-09',ig:'y.ayanochristie.official',home:'大分県',ht:161,blood:'A',nick:'あやてぃー、あやちゃん',pen:['紫','ピンク']},
+    '与田祐希':{bday:'2000-05-05',joined:'2016-09-04',gen:3,grad:'2025-02-23',ig:'yodayuuki_oimo',home:'福岡県',ht:153,blood:'O',nick:'よだちゃん、よだっちょ',pen:['緑','赤']},
+    '遠藤さくら':{bday:'2001-10-03',joined:'2018-12-03',gen:4,home:'愛知県',ht:164,blood:'O',nick:'さくちゃん',pen:['ホワイト','ピンク']},
+    '賀喜遥香':{bday:'2001-08-08',joined:'2018-12-03',gen:4,ig:'kaki.haruka88_official',home:'栃木県',ht:166,blood:'A',nick:'かっきー',pen:['オレンジ','グリーン']},
+    '金川紗耶':{bday:'2001-10-31',joined:'2018-12-03',gen:4,ig:'saya.kanagawa_official',home:'北海道',ht:165,blood:'O',nick:'やんちゃん',pen:['水色','レッド']},
+    '黒見明香':{bday:'2004-01-19',joined:'2018-12-03',gen:4,ig:'kuromi_haruka',home:'東京都',ht:163,blood:'O',nick:'くろみん',pen:['パープル','グリーン']},
+    '清宮レイ':{bday:'2003-08-01',joined:'2018-12-03',gen:4,grad:'2024-07-17',ig:'seimiyarei_official',home:'埼玉県',ht:164,blood:'O',nick:'レイちゃん',pen:['オレンジ','オレンジ']},
+    '佐藤璃果':{bday:'2001-08-09',joined:'2018-12-03',gen:4,grad:'2026-05-02',ig:'lica_sato_official',home:'岩手県',ht:160,blood:'B',nick:'りかちゃん',pen:['ピンク','ターコイズ']},
+    '柴田柚菜':{bday:'2003-03-03',joined:'2018-12-03',gen:4,home:'千葉県',ht:160,blood:'A',nick:'ゆんちゃん',pen:['ブルー','黄緑']},
+    '田村真佑':{bday:'1999-01-12',joined:'2018-12-03',gen:4,ig:'tamuramayuofficial',home:'埼玉県',ht:160,blood:'A',nick:'まゆたん',pen:['パープル','水色']},
+    '筒井あやめ':{bday:'2004-06-08',joined:'2018-12-03',gen:4,ig:'ayame.tsutsui.official',home:'愛知県',ht:160,blood:'O',nick:'あやめん',pen:['パープル','パープル']},
+    '早川聖来':{bday:'2000-08-24',joined:'2018-12-03',gen:4,grad:'2023-08-24',home:'大阪府',ht:164,blood:'A',nick:'せーら',pen:['ブルー','ブルー']},
+    '林瑠奈':{bday:'2003-10-02',joined:'2018-12-03',gen:4,ig:'hayashi.runa_honmonogram',home:'神奈川県',ht:164,blood:'O',nick:'るなぴ',pen:['ピンク','ピンク']},
+    '松尾美佑':{bday:'2004-01-03',joined:'2018-12-03',gen:4,grad:'2025-12-31',home:'千葉県',ht:167,blood:'O',nick:'みゆちゃん',pen:['ターコイズ','ホワイト']},
+    '矢久保美緒':{bday:'2002-08-14',joined:'2018-12-03',gen:4,grad:'2025-12-31',ig:'mio.yakubo_official',home:'東京都',ht:153,blood:'B',nick:'みっちゃん',pen:['イエロー','ピンク']},
+    '弓木奈於':{bday:'1999-02-03',joined:'2018-12-03',gen:4,ig:'nao.yumiki_official',home:'京都府',ht:165,blood:'A',nick:'ゆみっきー',pen:['レッド','黄緑']},
+    '北川悠理':{bday:'2001-08-08',joined:'2018-12-03',gen:4,grad:'2023-06-30',ig:'yuri_kitagawa.official',home:'米国（カリフォルニア州）',ht:165,blood:'不明',nick:'ゆりちゃん',pen:['水色','オレンジ']},
+    '掛橋沙耶香':{bday:'2002-11-20',joined:'2018-12-03',gen:4,grad:'2024-08-19',home:'岡山県',ht:154,blood:'B',nick:'さぁちゃん',pen:['ピンク','オレンジ']},
+    '五百城茉央':{bday:'2005-07-29',joined:'2022-02-01',gen:5,ig:'mao.ioki.official',home:'兵庫県',ht:166,blood:'O',nick:'まおちゃん、いおちゃん',pen:['ターコイズ','青']},
+    '一ノ瀬美空':{bday:'2003-05-24',joined:'2022-02-01',gen:5,ig:'miku.ichinose_official',home:'福岡県',ht:156,blood:'B',nick:'みーきゅん、みくちゃん',pen:['水色','水色']},
+    '池田瑛紗':{bday:'2002-05-12',joined:'2022-02-01',gen:5,ig:'teresaikedaofficial',home:'東京都',ht:162,blood:'不明',nick:'てれさ、てれぱん',pen:['白','緑']},
+    '井上和':{bday:'2005-02-17',joined:'2022-02-01',gen:5,ig:'nagi.i_official',home:'神奈川県',ht:158,blood:'B',nick:'なぎちゃん、にゃぎ',pen:['白','赤']},
+    '岡本姫奈':{bday:'2003-12-17',joined:'2022-02-01',gen:5,ig:'okamotohina_official',home:'愛知県',ht:160,blood:'A',nick:'ひなちゃん、ひーちゃん',pen:['紫','青']},
+    '小川彩':{bday:'2007-06-27',joined:'2022-02-01',gen:5,home:'千葉県',ht:154,blood:'B',nick:'あーや',pen:['白','白']},
+    '奥田いろは':{bday:'2005-08-20',joined:'2022-02-01',gen:5,ig:'iroha_okuda_official',home:'千葉県',ht:157,blood:'A',nick:'いろは',pen:['ピンク','黄緑']},
+    '川﨑桜':{bday:'2003-04-17',joined:'2022-02-01',gen:5,ig:'sakurakawasaki.official',home:'神奈川県',ht:155,blood:'不明',nick:'さくたん',pen:['ピンク','緑']},
+    '菅原咲月':{bday:'2005-10-31',joined:'2022-02-01',gen:5,ig:'satsukisugawara_official',home:'千葉県',ht:158.5,blood:'A',nick:'さっちゃん、さつき、小吉',pen:['ピンク','水色']},
+    '冨里奈央':{bday:'2006-09-18',joined:'2022-02-01',gen:5,home:'千葉県',ht:164,blood:'O',nick:'なおなお、なおちゃん',pen:['ターコイズ','ターコイズ']},
+    '中西アルノ':{bday:'2003-03-17',joined:'2022-02-01',gen:5,ig:'nakanishi_aruno_official',home:'千葉県',ht:157,blood:'A',nick:'あるの、アルル',pen:['ターコイズ','水色']},
+    '愛宕心響':{bday:'2005-09-17',joined:'2025-02-05',gen:6,home:'兵庫県',ht:160,blood:'不明',nick:'ここねん',pen:['ピンク','ブルー']},
+    '大越ひなの':{bday:'2004-12-01',joined:'2025-02-05',gen:6,home:'静岡県',ht:164,blood:'B',nick:'ひなの',pen:['ホワイト','イエロー']},
+    '小津玲奈':{bday:'2007-04-17',joined:'2025-02-05',gen:6,home:'東京都',ht:155,blood:'AB',nick:'おづちゃん',pen:['パープル','ターコイズ']},
+    '海邉朱莉':{bday:'2007-02-14',joined:'2025-02-05',gen:6,home:'兵庫県',ht:166,blood:'O',nick:'あかり',pen:['ブルー','レッド']},
+    '川端晃菜':{bday:'2011-01-14',joined:'2025-02-05',gen:6,home:'東京都',ht:156,blood:'B',nick:'ひーつん',pen:['水色','グリーン']},
+    '鈴木佑捺':{bday:'2006-05-18',joined:'2025-02-05',gen:6,home:'山梨県',ht:157,blood:'AB',nick:'ゆうな',pen:['水色','ホワイト']},
+    '瀬戸口心月':{bday:'2005-07-16',joined:'2025-02-05',gen:6,home:'鹿児島県',ht:153,blood:'A',nick:'みつき',pen:['ブルー','イエロー']},
+    '長嶋凛桜':{bday:'2007-05-25',joined:'2025-02-05',gen:6,home:'北海道',ht:157,blood:'A',nick:'りおたん',pen:['ピンク','オレンジ']},
+    '増田三莉音':{bday:'2009-11-01',joined:'2025-02-05',gen:6,home:'大阪府',ht:156,blood:'O',nick:'みりね',pen:['ブルー','ブルー']},
+    '森平麗心':{bday:'2008-10-05',joined:'2025-02-05',gen:6,home:'東京都',ht:156,blood:'A',nick:'うるみん',pen:['イエロー','イエロー']},
+    '矢田萌華':{bday:'2008-01-27',joined:'2025-02-05',gen:6,home:'秋田県',ht:161,blood:'B',nick:'やだちゃん',pen:['ホワイト','パープル']},
   },
   hinata:{
     // 特例生 加入:2015-11-30
     '長濱ねる':{bday:'1998-09-04',joined:'2015-11-30',gen:0,grad:'2017-09-24',ig:'nerunagahama_',home:'長崎県'},
     // 1期生 加入:2016-05-08
-    '柿崎芽実':{bday:'2001-12-02',joined:'2016-05-08',gen:1,grad:'2019-08-11',home:'長野県',ht:157,blood:'A',nick:'めみ、めみい、スノプリ'},
-    '井口眞緒':{bday:'1995-11-10',joined:'2016-05-08',gen:1,grad:'2020-03-30',ig:'iguchi.mao',home:'新潟県',ht:163,blood:'AB',nick:'いぐっちゃん、ばうちゃん'},
-    '影山優佳':{bday:'2001-05-08',joined:'2016-05-08',gen:1,grad:'2023-07-23',ig:'kageyamayuka_official',home:'東京都',ht:155,blood:'O',nick:'影ちゃん'},
-    '潮紗理菜':{bday:'1997-12-26',joined:'2016-05-08',gen:1,grad:'2023-12-31',ig:'ushiosarina8_8',home:'神奈川県',ht:158,blood:'O',nick:'なっちょ、サリマカシー、うしし'},
-    '齊藤京子':{bday:'1997-09-05',joined:'2016-05-08',gen:1,grad:'2024-04-05',ig:'saitokyoko_official',home:'東京都',ht:156,blood:'A',nick:'きょんこ'},
-    '髙本彩花':{bday:'1998-11-02',joined:'2016-05-08',gen:1,grad:'2024-07-31',ig:'ayacheri._.official',home:'神奈川県',ht:163,blood:'B',nick:'あや、おたけ、あやねーさん、あやちぇり'},
-    '加藤史帆':{bday:'1998-02-02',joined:'2016-05-08',gen:1,grad:'2024-12-25',ig:'katoshi.official',home:'東京都',ht:161,blood:'A',nick:'としちゃん、かとし、しし、天使'},
-    '東村芽依':{bday:'1998-08-23',joined:'2016-05-08',gen:1,grad:'2025-01-25',ig:'mei.higashimura',home:'奈良県',ht:155,blood:'O',nick:'めいめい'},
-    '佐々木美玲':{bday:'1999-12-17',joined:'2016-05-08',gen:1,grad:'2025-04-05',ig:'mireisasaki_official',home:'兵庫県',ht:166,blood:'O',nick:'みーぱん、ぱんちゃん'},
-    '佐々木久美':{bday:'1996-01-22',joined:'2016-05-08',gen:1,grad:'2025-04-06',ig:'kumisasaki_',home:'千葉県',ht:168,blood:'O',nick:'くみ、きくちゃん、くみてん、CAPTAIN'},
-    '高瀬愛奈':{bday:'1998-09-20',joined:'2016-05-08',gen:1,grad:'2025-05-01',ig:'mana_takase_',home:'大阪府',ht:157,blood:'A',nick:'まなふぃ'},
+    '柿崎芽実':{bday:'2001-12-02',joined:'2016-05-08',gen:1,grad:'2019-08-11',home:'長野県',ht:157,blood:'A',nick:'めみ、めみい、スノプリ',pen:['グリーン','グリーン']},
+    '井口眞緒':{bday:'1995-11-10',joined:'2016-05-08',gen:1,grad:'2020-03-30',ig:'iguchi.mao',home:'新潟県',ht:163,blood:'AB',nick:'いぐっちゃん、ばうちゃん',pen:['ブルー','オレンジ']},
+    '影山優佳':{bday:'2001-05-08',joined:'2016-05-08',gen:1,grad:'2023-07-23',ig:'kageyamayuka_official',home:'東京都',ht:155,blood:'O',nick:'影ちゃん',pen:['レッド','レッド']},
+    '潮紗理菜':{bday:'1997-12-26',joined:'2016-05-08',gen:1,grad:'2023-12-31',ig:'ushiosarina8_8',home:'神奈川県',ht:158,blood:'O',nick:'なっちょ、サリマカシー、うしし',pen:['イエロー','パープル']},
+    '齊藤京子':{bday:'1997-09-05',joined:'2016-05-08',gen:1,grad:'2024-04-05',ig:'saitokyoko_official',home:'東京都',ht:156,blood:'A',nick:'きょんこ',pen:['ホワイト','ホワイト']},
+    '髙本彩花':{bday:'1998-11-02',joined:'2016-05-08',gen:1,grad:'2024-07-31',ig:'ayacheri._.official',home:'神奈川県',ht:163,blood:'B',nick:'あや、おたけ、あやねーさん、あやちぇり',pen:['パステルブルー','サクラピンク']},
+    '加藤史帆':{bday:'1998-02-02',joined:'2016-05-08',gen:1,grad:'2024-12-25',ig:'katoshi.official',home:'東京都',ht:161,blood:'A',nick:'としちゃん、かとし、しし、天使',pen:['ブルー','ブルー']},
+    '東村芽依':{bday:'1998-08-23',joined:'2016-05-08',gen:1,grad:'2025-01-25',ig:'mei.higashimura',home:'奈良県',ht:155,blood:'O',nick:'めいめい',pen:['サクラピンク','サクラピンク']},
+    '佐々木美玲':{bday:'1999-12-17',joined:'2016-05-08',gen:1,grad:'2025-04-05',ig:'mireisasaki_official',home:'兵庫県',ht:166,blood:'O',nick:'みーぱん、ぱんちゃん',pen:['イエロー','イエロー']},
+    '佐々木久美':{bday:'1996-01-22',joined:'2016-05-08',gen:1,grad:'2025-04-06',ig:'kumisasaki_',home:'千葉県',ht:168,blood:'O',nick:'くみ、きくちゃん、くみてん、CAPTAIN',pen:['パステルブルー','パープル']},
+    '高瀬愛奈':{bday:'1998-09-20',joined:'2016-05-08',gen:1,grad:'2025-05-01',ig:'mana_takase_',home:'大阪府',ht:157,blood:'A',nick:'まなふぃ',pen:['ピンク','ホワイト']},
     // 2期生 加入:2017-08-13
-    '金村美玖':{bday:'2002-09-10',joined:'2017-08-13',gen:2,ig:'miku_osushi',home:'埼玉県',ht:163,blood:'O',nick:'おすし、みく、金ちゃん、おみく、金村でや~んす'},
-    '小坂菜緒':{bday:'2002-09-07',joined:'2017-08-13',gen:2,home:'大阪府',ht:161.5,blood:'O',nick:'なお、こさかな、こしゃかな、なおちゃん、小坂さん'},
-    '渡邉美穂':{bday:'2000-02-24',joined:'2017-08-13',gen:2,grad:'2022-07-31',ig:'mihowatanabe_',home:'埼玉県',ht:158,blood:'A',nick:'みほ、べみほ、ミホワタナベ、みほちー'},
-    '宮田愛萌':{bday:'1998-04-28',joined:'2017-08-13',gen:2,grad:'2022-12-18',ig:'manamomiyata_official',home:'東京都',ht:159,blood:'A',nick:'まなも'},
-    '濱岸ひより':{bday:'2002-09-28',joined:'2017-08-13',gen:2,grad:'2024-12-05',ig:'hiyotan928_official',home:'福岡県',ht:168,blood:'A',nick:'ひよたん'},
-    '丹生明里':{bday:'2001-02-15',joined:'2017-08-13',gen:2,grad:'2025-01-29',ig:'nibuchan_akari',home:'埼玉県',ht:157,blood:'AB',nick:'にぶちゃん'},
-    '富田鈴花':{bday:'2001-01-18',joined:'2017-08-13',gen:2,grad:'2025-08-05',ig:'suzy.tomita',home:'神奈川県',ht:165,blood:'A',nick:'すーじー、すずちゃん、すずか、SUZUKA'},
-    '河田陽菜':{bday:'2001-07-23',joined:'2017-08-13',gen:2,grad:'2025-11-19',ig:'hina17_kawata',home:'山口県',ht:155,blood:'B',nick:'ひな、KAWADAさん、おひな、17ちゃん'},
-    '松田好花':{bday:'1999-04-27',joined:'2017-08-13',gen:2,grad:'2026-02-28',ig:'matsudakonoka.yahos',home:'京都府',blood:'A',nick:'このか、このちゃん、ヤホス'},
+    '金村美玖':{bday:'2002-09-10',joined:'2017-08-13',gen:2,ig:'miku_osushi',home:'埼玉県',ht:163,blood:'O',nick:'おすし、みく、金ちゃん、おみく、金村でや~んす',pen:['パステルブルー','イエロー']},
+    '小坂菜緒':{bday:'2002-09-07',joined:'2017-08-13',gen:2,home:'大阪府',ht:161.5,blood:'O',nick:'なお、こさかな、こしゃかな、なおちゃん、小坂さん',pen:['パープル','ホワイト']},
+    '渡邉美穂':{bday:'2000-02-24',joined:'2017-08-13',gen:2,grad:'2022-07-31',ig:'mihowatanabe_',home:'埼玉県',ht:158,blood:'A',nick:'みほ、べみほ、ミホワタナベ、みほちー',pen:['ホワイト','パステルブルー']},
+    '宮田愛萌':{bday:'1998-04-28',joined:'2017-08-13',gen:2,grad:'2022-12-18',ig:'manamomiyata_official',home:'東京都',ht:159,blood:'A',nick:'まなも',pen:['レッド','ピンク']},
+    '濱岸ひより':{bday:'2002-09-28',joined:'2017-08-13',gen:2,grad:'2024-12-05',ig:'hiyotan928_official',home:'福岡県',ht:168,blood:'A',nick:'ひよたん',pen:['オレンジ','ホワイト']},
+    '丹生明里':{bday:'2001-02-15',joined:'2017-08-13',gen:2,grad:'2025-01-29',ig:'nibuchan_akari',home:'埼玉県',ht:157,blood:'AB',nick:'にぶちゃん',pen:['オレンジ','オレンジ']},
+    '富田鈴花':{bday:'2001-01-18',joined:'2017-08-13',gen:2,grad:'2025-08-05',ig:'suzy.tomita',home:'神奈川県',ht:165,blood:'A',nick:'すーじー、すずちゃん、すずか、SUZUKA',pen:['パープル','パープル']},
+    '河田陽菜':{bday:'2001-07-23',joined:'2017-08-13',gen:2,grad:'2025-11-19',ig:'hina17_kawata',home:'山口県',ht:155,blood:'B',nick:'ひな、KAWADAさん、おひな、17ちゃん',pen:['イエロー','サクラピンク']},
+    '松田好花':{bday:'1999-04-27',joined:'2017-08-13',gen:2,grad:'2026-02-28',ig:'matsudakonoka.yahos',home:'京都府',blood:'A',nick:'このか、このちゃん、ヤホス',pen:['サクラピンク','パールグリーン']},
     // 3期生 上村ひなの加入:2018-11-10 其餘三人加入:2020-02-16
-    '上村ひなの':{bday:'2004-04-12',joined:'2018-11-10',gen:3,ig:'hinanokamimura.official',home:'東京都',ht:163,blood:'AB',nick:'ひなのなの、なのちゃん、ひなのちゃん'},
-    '髙橋未来虹':{bday:'2003-09-27',joined:'2020-02-16',gen:3,ig:'mikuni.takahashi__',home:'東京都',ht:170.6,blood:'B',nick:'みくにん、キャプにん'},
-    '森本茉莉':{bday:'2004-02-23',joined:'2020-02-16',gen:3,ig:'mariemorimoto_official',home:'東京都',ht:162.4,blood:'A',nick:'まりぃ、まりもと、天才、ちょっくらー'},
-    '山口陽世':{bday:'2004-02-23',joined:'2020-02-16',gen:3,ig:'haruyoyamaguchi.official',home:'鳥取県',blood:'O',nick:'ぱる、ぱるよ、家主、いい人'},
+    '上村ひなの':{bday:'2004-04-12',joined:'2018-11-10',gen:3,ig:'hinanokamimura.official',home:'東京都',ht:163,blood:'AB',nick:'ひなのなの、なのちゃん、ひなのちゃん',pen:['レッド','エメラルドグリーン']},
+    '髙橋未来虹':{bday:'2003-09-27',joined:'2020-02-16',gen:3,ig:'mikuni.takahashi__',home:'東京都',ht:170.6,blood:'B',nick:'みくにん、キャプにん',pen:['グリーン','パープル']},
+    '森本茉莉':{bday:'2004-02-23',joined:'2020-02-16',gen:3,ig:'mariemorimoto_official',home:'東京都',ht:162.4,blood:'A',nick:'まりぃ、まりもと、天才、ちょっくらー',pen:['オレンジ','ブルー']},
+    '山口陽世':{bday:'2004-02-23',joined:'2020-02-16',gen:3,ig:'haruyoyamaguchi.official',home:'鳥取県',blood:'O',nick:'ぱる、ぱるよ、家主、いい人',pen:['パールグリーン','イエロー']},
     // 4期生 加入:2022-09-21
-    '石塚瑶季':{bday:'2004-08-06',joined:'2022-09-21',gen:4,ig:'ishizukatamaki_official',home:'東京都',ht:153.5,blood:'A',nick:'たまちゃん、たまにゃん、石塚選手、にゃん'},
-    '小西夏菜実':{bday:'2004-10-03',joined:'2022-09-21',gen:4,ig:'konishi773_official',home:'兵庫県',ht:164.8,blood:'B',nick:'ななぴょん、小西ん、524773、こにガチ、コニシ'},
-    '清水理央':{bday:'2005-01-15',joined:'2022-09-21',gen:4,ig:'rio_shimizu.official',home:'千葉県',ht:165,blood:'AB',nick:'りおたむ、りーお、わがままお嬢♡'},
-    '正源司陽子':{bday:'2007-02-14',joined:'2022-09-21',gen:4,home:'兵庫県',ht:158.4,blood:'B',nick:'しょげこ、源さん、たーて'},
-    '竹内希来里':{bday:'2006-02-20',joined:'2022-09-21',gen:4,ig:'kirari.takeuchi_official',home:'広島県',ht:154.5,blood:'AB',nick:'きらりんちょ、ちょ、きらるん'},
-    '平尾帆夏':{bday:'2003-07-31',joined:'2022-09-21',gen:4,ig:'hiraho.official',home:'鳥取県',ht:158.5,blood:'A',nick:'ひらほ〜、ひら砲'},
-    '平岡海月':{bday:'2002-04-09',joined:'2022-09-21',gen:4,ig:'mitsuki.hiraoka',home:'福井県',ht:157.9,blood:'A',nick:'くらげ、みつき、みつ'},
-    '藤嶌果歩':{bday:'2006-08-07',joined:'2022-09-21',gen:4,ig:'kaho.fujishima_official',home:'北海道',ht:160.4,blood:'不明',nick:'かほりん、かほりん降臨、フジシマエナガ'},
-    '宮地すみれ':{bday:'2005-12-31',joined:'2022-09-21',gen:4,ig:'sumire_miyachi_',home:'神奈川県',ht:165,blood:'不明',nick:'すみレジェンド、すみれさん、すきすみれ♡'},
-    '山下葉留花':{bday:'2003-05-20',joined:'2022-09-21',gen:4,ig:'haruka.yamashita.official',home:'愛知県',ht:161,blood:'O',nick:'はるはる、haruharu、はるかちゃん'},
-    '渡辺莉奈':{bday:'2009-02-07',joined:'2022-09-21',gen:4,home:'福岡県',ht:154,blood:'A',nick:'りなし、りなちゃん'},
-    '岸帆夏':{bday:'2004-08-15',joined:'2022-09-21',gen:4,grad:'2023-12-07',home:'東京都',ht:157,blood:'O',nick:'きしほ'},
+    '石塚瑶季':{bday:'2004-08-06',joined:'2022-09-21',gen:4,ig:'ishizukatamaki_official',home:'東京都',ht:153.5,blood:'A',nick:'たまちゃん、たまにゃん、石塚選手、にゃん',pen:['サクラピンク','オレンジ']},
+    '小西夏菜実':{bday:'2004-10-03',joined:'2022-09-21',gen:4,ig:'konishi773_official',home:'兵庫県',ht:164.8,blood:'B',nick:'ななぴょん、小西ん、524773、こにガチ、コニシ',pen:['パープル','ブルー']},
+    '清水理央':{bday:'2005-01-15',joined:'2022-09-21',gen:4,ig:'rio_shimizu.official',home:'千葉県',ht:165,blood:'AB',nick:'りおたむ、りーお、わがままお嬢♡',pen:['パステルブルー','ピンク']},
+    '正源司陽子':{bday:'2007-02-14',joined:'2022-09-21',gen:4,home:'兵庫県',ht:158.4,blood:'B',nick:'しょげこ、源さん、たーて',pen:['オレンジ','レッド']},
+    '竹内希来里':{bday:'2006-02-20',joined:'2022-09-21',gen:4,ig:'kirari.takeuchi_official',home:'広島県',ht:154.5,blood:'AB',nick:'きらりんちょ、ちょ、きらるん',pen:['イエロー','レッド']},
+    '平尾帆夏':{bday:'2003-07-31',joined:'2022-09-21',gen:4,ig:'hiraho.official',home:'鳥取県',ht:158.5,blood:'A',nick:'ひらほ〜、ひら砲',pen:['パステルブルー','オレンジ']},
+    '平岡海月':{bday:'2002-04-09',joined:'2022-09-21',gen:4,ig:'mitsuki.hiraoka',home:'福井県',ht:157.9,blood:'A',nick:'くらげ、みつき、みつ',pen:['ブルー','イエロー']},
+    '藤嶌果歩':{bday:'2006-08-07',joined:'2022-09-21',gen:4,ig:'kaho.fujishima_official',home:'北海道',ht:160.4,blood:'不明',nick:'かほりん、かほりん降臨、フジシマエナガ',pen:['サクラピンク','ブルー']},
+    '宮地すみれ':{bday:'2005-12-31',joined:'2022-09-21',gen:4,ig:'sumire_miyachi_',home:'神奈川県',ht:165,blood:'不明',nick:'すみレジェンド、すみれさん、すきすみれ♡',pen:['バイオレット','レッド']},
+    '山下葉留花':{bday:'2003-05-20',joined:'2022-09-21',gen:4,ig:'haruka.yamashita.official',home:'愛知県',ht:161,blood:'O',nick:'はるはる、haruharu、はるかちゃん',pen:['エメラルドグリーン','サクラピンク']},
+    '渡辺莉奈':{bday:'2009-02-07',joined:'2022-09-21',gen:4,home:'福岡県',ht:154,blood:'A',nick:'りなし、りなちゃん',pen:['ブルー','ホワイト']},
+    '岸帆夏':{bday:'2004-08-15',joined:'2022-09-21',gen:4,grad:'2023-12-07',home:'東京都',ht:157,blood:'O',nick:'きしほ',pen:['イエロー','ホワイト']},
     // 5期生 加入:2025-03-10
-    '大田美月':{bday:'2006-12-07',joined:'2025-03-10',gen:5,home:'大阪府',ht:163,blood:'A',nick:'みーちゃん、ピンク先生'},
-    '大野愛実':{bday:'2007-05-05',joined:'2025-03-10',gen:5,home:'東京都',ht:153,blood:'B',nick:'まなみん、まなみぃ'},
-    '片山紗希':{bday:'2006-12-26',joined:'2025-03-10',gen:5,home:'埼玉県',ht:159,blood:'A',nick:'さきてぃー'},
-    '蔵盛妃那乃':{bday:'2006-01-23',joined:'2025-03-10',gen:5,home:'大阪府',ht:153,blood:'B',nick:'ひなの'},
-    '坂井新奈':{bday:'2009-03-14',joined:'2025-03-10',gen:5,home:'神奈川県',ht:160,blood:'A',nick:'にぃたん、にぃな、にぃちゃん、にーたん'},
-    '佐藤優羽':{bday:'2006-09-10',joined:'2025-03-10',gen:5,home:'福岡県',ht:159.4,blood:'AB',nick:'ゆうちゃん、さとうゆ'},
-    '下田衣珠季':{bday:'2006-12-26',joined:'2025-03-10',gen:5,home:'千葉県',ht:154,blood:'A',nick:'いずきち'},
-    '高井俐香':{bday:'2007-08-01',joined:'2025-03-10',gen:5,home:'兵庫県',ht:164,blood:'O',nick:'りかたん、りきゃたん'},
-    '鶴崎仁香':{bday:'2004-03-27',joined:'2025-03-10',gen:5,home:'神奈川県',ht:166,blood:'B',nick:'にこ、にこちゃん'},
-    '松尾桜':{bday:'2005-06-08',joined:'2025-03-10',gen:5,home:'神奈川県',ht:159.2,blood:'A',nick:'おさく、さくちー、さくらぶりー、くらら、桜鰤'},
+    '大田美月':{bday:'2006-12-07',joined:'2025-03-10',gen:5,home:'大阪府',ht:163,blood:'A',nick:'みーちゃん、ピンク先生',pen:['サクラピンク','ピンク']},
+    '大野愛実':{bday:'2007-05-05',joined:'2025-03-10',gen:5,home:'東京都',ht:153,blood:'B',nick:'まなみん、まなみぃ',pen:['レッド','レッド']},
+    '片山紗希':{bday:'2006-12-26',joined:'2025-03-10',gen:5,home:'埼玉県',ht:159,blood:'A',nick:'さきてぃー',pen:['パステルブルー','パステルブルー']},
+    '蔵盛妃那乃':{bday:'2006-01-23',joined:'2025-03-10',gen:5,home:'大阪府',ht:153,blood:'B',nick:'ひなの',pen:['サクラピンク','レッド']},
+    '坂井新奈':{bday:'2009-03-14',joined:'2025-03-10',gen:5,home:'神奈川県',ht:160,blood:'A',nick:'にぃたん、にぃな、にぃちゃん、にーたん',pen:['ホワイト','ホワイト']},
+    '佐藤優羽':{bday:'2006-09-10',joined:'2025-03-10',gen:5,home:'福岡県',ht:159.4,blood:'AB',nick:'ゆうちゃん、さとうゆ',pen:['エメラルドグリーン','エメラルドグリーン']},
+    '下田衣珠季':{bday:'2006-12-26',joined:'2025-03-10',gen:5,home:'千葉県',ht:154,blood:'A',nick:'いずきち',pen:['パステルブルー','エメラルドグリーン']},
+    '高井俐香':{bday:'2007-08-01',joined:'2025-03-10',gen:5,home:'兵庫県',ht:164,blood:'O',nick:'りかたん、りきゃたん',pen:['パープル','イエロー']},
+    '鶴崎仁香':{bday:'2004-03-27',joined:'2025-03-10',gen:5,home:'神奈川県',ht:166,blood:'B',nick:'にこ、にこちゃん',pen:['オレンジ','イエロー']},
+    '松尾桜':{bday:'2005-06-08',joined:'2025-03-10',gen:5,home:'神奈川県',ht:159.2,blood:'A',nick:'おさく、さくちー、さくらぶりー、くらら、桜鰤',pen:['サクラピンク','ホワイト']},
   },
   sakura:{
     // 1期生（前欅坂46成員）加入:2015-08-21
-    '守屋茜':{bday:'1997-11-12',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'akane.moriya_official',home:'宮城県',ht:164,blood:'A',nick:'あかねん'},
-    '渡辺梨加':{bday:'1995-05-16',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'watanabe.rika.official',home:'茨城県',ht:167,blood:'O',nick:'ぺーちゃん'},
-    '渡邉理佐':{bday:'1998-07-27',joined:'2015-08-21',gen:1,grad:'2022-05-22',home:'茨城県',ht:167,blood:'O',nick:'りさ'},
-    '原田葵':{bday:'2000-05-07',joined:'2015-08-21',gen:1,grad:'2022-06-11',ig:'harada_aoi_',home:'東京都',ht:156,blood:'AB',nick:'あおい'},
-    '尾関梨香':{bday:'1997-10-07',joined:'2015-08-21',gen:1,grad:'2022-09-11',ig:'ozekirika_1007_',home:'神奈川県',ht:157,blood:'O',nick:'おぜ'},
-    '菅井友香':{bday:'1995-11-29',joined:'2015-08-21',gen:1,grad:'2022-11-09',ig:'yuuka_sugai_official',home:'東京都',ht:165,blood:'AB',nick:'ゆっかー'},
-    '土生瑞穂':{bday:'1997-07-07',joined:'2015-08-21',gen:1,grad:'2023-11-25',ig:'habuchaan',home:'東京都',ht:172,blood:'A',nick:'はぶちゃん'},
-    '小林由依':{bday:'1999-10-23',joined:'2015-08-21',gen:1,grad:'2024-02-01',ig:'_yui_kobayashi',home:'埼玉県',ht:161,blood:'A',nick:'ゆいぽん'},
-    '齋藤冬優花':{bday:'1998-02-15',joined:'2015-08-21',gen:1,grad:'2025-01-13',ig:'fuustagram215',home:'東京都',ht:158,blood:'O',nick:'ふーちゃん'},
-    '上村莉菜':{bday:'1997-01-04',joined:'2015-08-21',gen:1,grad:'2025-02-16',home:'千葉県',ht:154,blood:'O',nick:'りなちゃん'},
-    '小池美波':{bday:'1998-11-14',joined:'2015-08-21',gen:1,grad:'2025-05-30',ig:'miichan_official',home:'兵庫県',ht:159,blood:'B',nick:'みいちゃん'},
+    '守屋茜':{bday:'1997-11-12',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'akane.moriya_official',home:'宮城県',ht:164,blood:'A',nick:'あかねん',pen:['レッド','レッド']},
+    '渡辺梨加':{bday:'1995-05-16',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'watanabe.rika.official',home:'茨城県',ht:167,blood:'O',nick:'ぺーちゃん',pen:['パステルブルー','パステルブルー']},
+    '渡邉理佐':{bday:'1998-07-27',joined:'2015-08-21',gen:1,grad:'2022-05-22',home:'茨城県',ht:167,blood:'O',nick:'りさ',pen:['ホワイト','ブルー']},
+    '原田葵':{bday:'2000-05-07',joined:'2015-08-21',gen:1,grad:'2022-06-11',ig:'harada_aoi_',home:'東京都',ht:156,blood:'AB',nick:'あおい',pen:['ホワイト','ホワイト']},
+    '尾関梨香':{bday:'1997-10-07',joined:'2015-08-21',gen:1,grad:'2022-09-11',ig:'ozekirika_1007_',home:'神奈川県',ht:157,blood:'O',nick:'おぜ',pen:['イエロー','ホワイト']},
+    '菅井友香':{bday:'1995-11-29',joined:'2015-08-21',gen:1,grad:'2022-11-09',ig:'yuuka_sugai_official',home:'東京都',ht:165,blood:'AB',nick:'ゆっかー',pen:['ホワイト','パステルブルー']},
+    '土生瑞穂':{bday:'1997-07-07',joined:'2015-08-21',gen:1,grad:'2023-11-25',ig:'habuchaan',home:'東京都',ht:172,blood:'A',nick:'はぶちゃん',pen:['ホワイト','レッド']},
+    '小林由依':{bday:'1999-10-23',joined:'2015-08-21',gen:1,grad:'2024-02-01',ig:'_yui_kobayashi',home:'埼玉県',ht:161,blood:'A',nick:'ゆいぽん',pen:['ブルー','イエロー']},
+    '齋藤冬優花':{bday:'1998-02-15',joined:'2015-08-21',gen:1,grad:'2025-01-13',ig:'fuustagram215',home:'東京都',ht:158,blood:'O',nick:'ふーちゃん',pen:['イエロー','イエロー']},
+    '上村莉菜':{bday:'1997-01-04',joined:'2015-08-21',gen:1,grad:'2025-02-16',home:'千葉県',ht:154,blood:'O',nick:'りなちゃん',pen:['サクラピンク','サクラピンク']},
+    '小池美波':{bday:'1998-11-14',joined:'2015-08-21',gen:1,grad:'2025-05-30',ig:'miichan_official',home:'兵庫県',ht:159,blood:'B',nick:'みいちゃん',pen:['サクラピンク','ホワイト']},
     // 2期生 第一批 加入:2018-12-10
-    '田村保乃':{bday:'1998-10-21',joined:'2018-12-10',gen:2,ig:'tamura.hono.official',home:'大阪府',ht:163,blood:'A',nick:'ほにょ、ほのす、ほの、保乃ちゃん、たむちゃん、たむたむ、ホノー・タムラ'},
-    '藤吉夏鈴':{bday:'2001-08-29',joined:'2018-12-10',gen:2,ig:'fujiyoshi.karin',home:'大阪府',ht:166.5,blood:'A',nick:'かりん'},
-    '松田里奈':{bday:'1999-10-13',joined:'2018-12-10',gen:2,ig:'matsudarina_official',home:'宮崎県',ht:159.5,blood:'O',nick:'りな'},
-    '森田ひかる':{bday:'2001-07-10',joined:'2018-12-10',gen:2,home:'福岡県',ht:150.5,blood:'B',nick:'るんちゃん'},
-    '山﨑天':{bday:'2005-09-28',joined:'2018-12-10',gen:2,ig:'yamasaki.ten',home:'大阪府',ht:168.4,blood:'A',nick:'てんちゃん'},
-    '松平璃子':{bday:'1998-05-05',joined:'2018-12-10',gen:2,grad:'2021-03-14',ig:'riko_matsudaira_official',home:'東京都',ht:169,blood:'O',nick:'りこぴ'},
-    '関有美子':{bday:'1998-06-29',joined:'2018-12-10',gen:2,grad:'2023-04-30',ig:'seki_yumiko_official',home:'福岡県',ht:167,blood:'A',nick:'ゆみちゃん'},
-    '井上梨名':{bday:'2001-01-29',joined:'2018-12-10',gen:2,grad:'2026-02-28',ig:'rina_ino_',home:'兵庫県',ht:163,blood:'A',nick:'いのり'},
-    '武元唯衣':{bday:'2002-03-23',joined:'2018-12-10',gen:2,grad:'2026-05-31',ig:'takemotoyui_official',home:'滋賀県',ht:159,blood:'O',nick:'ゆい'},
+    '田村保乃':{bday:'1998-10-21',joined:'2018-12-10',gen:2,ig:'tamura.hono.official',home:'大阪府',ht:163,blood:'A',nick:'ほにょ、ほのす、ほの、保乃ちゃん、たむちゃん、たむたむ、ホノー・タムラ',pen:['パステルブルー','パステルブルー']},
+    '藤吉夏鈴':{bday:'2001-08-29',joined:'2018-12-10',gen:2,ig:'fujiyoshi.karin',home:'大阪府',ht:166.5,blood:'A',nick:'かりん',pen:['ホワイト','バイオレット']},
+    '松田里奈':{bday:'1999-10-13',joined:'2018-12-10',gen:2,ig:'matsudarina_official',home:'宮崎県',ht:159.5,blood:'O',nick:'りな',pen:['イエロー','グリーン']},
+    '森田ひかる':{bday:'2001-07-10',joined:'2018-12-10',gen:2,home:'福岡県',ht:150.5,blood:'B',nick:'るんちゃん',pen:['レッド','ブルー']},
+    '山﨑天':{bday:'2005-09-28',joined:'2018-12-10',gen:2,ig:'yamasaki.ten',home:'大阪府',ht:168.4,blood:'A',nick:'てんちゃん',pen:['ホワイト','グリーン']},
+    '松平璃子':{bday:'1998-05-05',joined:'2018-12-10',gen:2,grad:'2021-03-14',ig:'riko_matsudaira_official',home:'東京都',ht:169,blood:'O',nick:'りこぴ',pen:['パッションピンク','バイオレット']},
+    '関有美子':{bday:'1998-06-29',joined:'2018-12-10',gen:2,grad:'2023-04-30',ig:'seki_yumiko_official',home:'福岡県',ht:167,blood:'A',nick:'ゆみちゃん',pen:['ホワイト','オレンジ']},
+    '井上梨名':{bday:'2001-01-29',joined:'2018-12-10',gen:2,grad:'2026-02-28',ig:'rina_ino_',home:'兵庫県',ht:163,blood:'A',nick:'いのり',pen:['ブルー','ブルー']},
+    '武元唯衣':{bday:'2002-03-23',joined:'2018-12-10',gen:2,grad:'2026-05-31',ig:'takemotoyui_official',home:'滋賀県',ht:159,blood:'O',nick:'ゆい',pen:['パッションピンク','ブルー']},
     // 2期生 第二批（坂道研修生）加入:2020-03-02
-    '遠藤光莉':{bday:'1999-04-17',joined:'2020-03-02',gen:2,ig:'endohikari_official',home:'神奈川県',ht:164.5,blood:'A',nick:'ひかりん'},
-    '大園玲':{bday:'2000-04-18',joined:'2020-03-02',gen:2,ig:'ozonoreis2',home:'鹿児島県',ht:163,blood:'A',nick:'ぞの'},
-    '大沼晶保':{bday:'1999-10-12',joined:'2020-03-02',gen:2,ig:'akiho_onuma_official',home:'静岡県',ht:162,blood:'B',nick:'あきほ'},
-    '幸阪茉里乃':{bday:'2002-12-19',joined:'2020-03-02',gen:2,home:'三重県',ht:154.5,blood:'O',nick:'まりの'},
-    '守屋麗奈':{bday:'2000-01-02',joined:'2020-03-02',gen:2,ig:'rena_moriya_official',home:'東京都',ht:154,blood:'AB',nick:'れなぁ'},
-    '増本綺良':{bday:'2002-01-12',joined:'2020-03-02',gen:2,home:'兵庫県',ht:158,blood:'A',nick:'きら、どろかつ'},
+    '遠藤光莉':{bday:'1999-04-17',joined:'2020-03-02',gen:2,ig:'endohikari_official',home:'神奈川県',ht:164.5,blood:'A',nick:'ひかりん',pen:['パープル','パープル']},
+    '大園玲':{bday:'2000-04-18',joined:'2020-03-02',gen:2,ig:'ozonoreis2',home:'鹿児島県',ht:163,blood:'A',nick:'ぞの',pen:['バイオレット','バイオレット']},
+    '大沼晶保':{bday:'1999-10-12',joined:'2020-03-02',gen:2,ig:'akiho_onuma_official',home:'静岡県',ht:162,blood:'B',nick:'あきほ',pen:['パステルブルー','イエロー']},
+    '幸阪茉里乃':{bday:'2002-12-19',joined:'2020-03-02',gen:2,home:'三重県',ht:154.5,blood:'O',nick:'まりの',pen:['パールグリーン','サクラピンク']},
+    '守屋麗奈':{bday:'2000-01-02',joined:'2020-03-02',gen:2,ig:'rena_moriya_official',home:'東京都',ht:154,blood:'AB',nick:'れなぁ',pen:['ピンク','イエロー']},
+    '増本綺良':{bday:'2002-01-12',joined:'2020-03-02',gen:2,home:'兵庫県',ht:158,blood:'A',nick:'きら、どろかつ',pen:['オレンジ','オレンジ']},
     // 3期生 加入:2023-01-05
-    '石森璃花':{bday:'2002-01-13',joined:'2023-01-05',gen:3,ig:'rika.ishimori.official',home:'群馬県',ht:159,blood:'B',nick:'りか'},
-    '遠藤理子':{bday:'2006-01-09',joined:'2023-01-05',gen:3,ig:'riko.endo_official',home:'埼玉県',ht:155,blood:'A',nick:'えんりこ'},
-    '小田倉麗奈':{bday:'2004-07-25',joined:'2023-01-05',gen:3,ig:'reinaodakura_official',home:'東京都',ht:163,blood:'A',nick:'小田倉様、お嬢、オダクラップ、ダクラ'},
-    '小島凪紗':{bday:'2005-07-07',joined:'2023-01-05',gen:3,home:'長野県',ht:165,blood:'不明',nick:'こんなぎ'},
-    '谷口愛季':{bday:'2005-04-12',joined:'2023-01-05',gen:3,ig:'airi.taniguchi.official',home:'山口県',ht:151,blood:'O',nick:'あいり'},
-    '中嶋優月':{bday:'2003-02-17',joined:'2023-01-05',gen:3,ig:'yuzuki_nakashima_official',home:'福岡県',ht:162,blood:'A',nick:'ゆづ、ゆーづ、ゆつたん'},
-    '的野美青':{bday:'2006-11-08',joined:'2023-01-05',gen:3,home:'福岡県',ht:167,blood:'AB',nick:'みお'},
-    '向井純葉':{bday:'2006-05-09',joined:'2023-01-05',gen:3,home:'広島県',ht:164,blood:'AB',nick:'いとは'},
-    '村井優':{bday:'2004-08-18',joined:'2023-01-05',gen:3,ig:'yu.murai_official',home:'東京都',ht:156,blood:'B',nick:'ゆう'},
-    '村山美羽':{bday:'2005-02-15',joined:'2023-01-05',gen:3,ig:'miumurayama_official',home:'東京都',ht:168,blood:'O',nick:'みう'},
-    '山下瞳月':{bday:'2005-01-22',joined:'2023-01-05',gen:3,home:'京都府',ht:152,blood:'A',nick:'しー'},
+    '石森璃花':{bday:'2002-01-13',joined:'2023-01-05',gen:3,ig:'rika.ishimori.official',home:'群馬県',ht:159,blood:'B',nick:'りか',pen:['ピンク','グリーン']},
+    '遠藤理子':{bday:'2006-01-09',joined:'2023-01-05',gen:3,ig:'riko.endo_official',home:'埼玉県',ht:155,blood:'A',nick:'えんりこ',pen:['サクラピンク','バイオレット']},
+    '小田倉麗奈':{bday:'2004-07-25',joined:'2023-01-05',gen:3,ig:'reinaodakura_official',home:'東京都',ht:163,blood:'A',nick:'小田倉様、お嬢、オダクラップ、ダクラ',pen:['パッションピンク','ホワイト']},
+    '小島凪紗':{bday:'2005-07-07',joined:'2023-01-05',gen:3,home:'長野県',ht:165,blood:'不明',nick:'こんなぎ',pen:['パステルブルー','オレンジ']},
+    '谷口愛季':{bday:'2005-04-12',joined:'2023-01-05',gen:3,ig:'airi.taniguchi.official',home:'山口県',ht:151,blood:'O',nick:'あいり',pen:['パープル','レッド']},
+    '中嶋優月':{bday:'2003-02-17',joined:'2023-01-05',gen:3,ig:'yuzuki_nakashima_official',home:'福岡県',ht:162,blood:'A',nick:'ゆづ、ゆーづ、ゆつたん',pen:['ピンク','ピンク']},
+    '的野美青':{bday:'2006-11-08',joined:'2023-01-05',gen:3,home:'福岡県',ht:167,blood:'AB',nick:'みお',pen:['ブルー','パステルブルー']},
+    '向井純葉':{bday:'2006-05-09',joined:'2023-01-05',gen:3,home:'広島県',ht:164,blood:'AB',nick:'いとは',pen:['パステルブルー','エメラルドグリーン']},
+    '村井優':{bday:'2004-08-18',joined:'2023-01-05',gen:3,ig:'yu.murai_official',home:'東京都',ht:156,blood:'B',nick:'ゆう',pen:['パープル','ブルー']},
+    '村山美羽':{bday:'2005-02-15',joined:'2023-01-05',gen:3,ig:'miumurayama_official',home:'東京都',ht:168,blood:'O',nick:'みう',pen:['バイオレット','パープル']},
+    '山下瞳月':{bday:'2005-01-22',joined:'2023-01-05',gen:3,home:'京都府',ht:152,blood:'A',nick:'しー',pen:['レッド','パステルブルー']},
     // 4期生 加入:2025-04-15
-    '浅井恋乃未':{bday:'2004-12-22',joined:'2025-04-15',gen:4,home:'埼玉県',ht:156,blood:'A',nick:'このみん'},
-    '稲熊日奈':{bday:'2006-03-09',joined:'2025-04-15',gen:4,home:'愛知県',ht:156,blood:'AB',nick:'ひなまる'},
-    '勝又春':{bday:'2004-01-24',joined:'2025-04-15',gen:4,home:'京都府',ht:167,blood:'A',nick:'はるちゃん'},
-    '佐藤愛桜':{bday:'2006-12-01',joined:'2025-04-15',gen:4,home:'佐賀県',ht:157,blood:'O',nick:'ねおつん'},
-    '中川智尋':{bday:'2007-09-16',joined:'2025-04-15',gen:4,home:'長崎県',ht:157,blood:'O',nick:'ちーたん'},
-    '松本和子':{bday:'2005-02-06',joined:'2025-04-15',gen:4,home:'千葉県',ht:162,blood:'O',nick:'わこちー'},
-    '目黒陽色':{bday:'2006-01-24',joined:'2025-04-15',gen:4,home:'埼玉県',ht:169.4,blood:'A',nick:'ひいちゃん'},
-    '山川宇衣':{bday:'2005-09-19',joined:'2025-04-15',gen:4,home:'宮城県',ht:159,blood:'不明',nick:'ういたん'},
-    '山田桃実':{bday:'2008-07-20',joined:'2025-04-15',gen:4,home:'岡山県',ht:164,blood:'AB',nick:'ももちゃん'},
+    '浅井恋乃未':{bday:'2004-12-22',joined:'2025-04-15',gen:4,home:'埼玉県',ht:156,blood:'A',nick:'このみん',pen:['エメラルドグリーン','レッド']},
+    '稲熊日奈':{bday:'2006-03-09',joined:'2025-04-15',gen:4,home:'愛知県',ht:156,blood:'AB',nick:'ひなまる',pen:['オレンジ','エメラルドグリーン']},
+    '勝又春':{bday:'2004-01-24',joined:'2025-04-15',gen:4,home:'京都府',ht:167,blood:'A',nick:'はるちゃん',pen:['サクラピンク','レッド']},
+    '佐藤愛桜':{bday:'2006-12-01',joined:'2025-04-15',gen:4,home:'佐賀県',ht:157,blood:'O',nick:'ねおつん',pen:['サクラピンク','パステルブルー']},
+    '中川智尋':{bday:'2007-09-16',joined:'2025-04-15',gen:4,home:'長崎県',ht:157,blood:'O',nick:'ちーたん',pen:['バイオレット','イエロー']},
+    '松本和子':{bday:'2005-02-06',joined:'2025-04-15',gen:4,home:'千葉県',ht:162,blood:'O',nick:'わこちー',pen:['ホワイト','エメラルドグリーン']},
+    '目黒陽色':{bday:'2006-01-24',joined:'2025-04-15',gen:4,home:'埼玉県',ht:169.4,blood:'A',nick:'ひいちゃん',pen:['サクラピンク','パッションピンク']},
+    '山川宇衣':{bday:'2005-09-19',joined:'2025-04-15',gen:4,home:'宮城県',ht:159,blood:'不明',nick:'ういたん',pen:['ホワイト','パステルブルー']},
+    '山田桃実':{bday:'2008-07-20',joined:'2025-04-15',gen:4,home:'岡山県',ht:164,blood:'AB',nick:'ももちゃん',pen:['パステルブルー','バイオレット']},
   },
   keyaki:{
     // 1期生 加入:2015-08-21
@@ -3204,36 +3211,36 @@ const memberDB={
     '長沢菜々香':{bday:'1997-04-23',joined:'2015-08-21',gen:1,grad:'2020-03-31',ig:'nanako_nagasawa__',home:'山形県'},
     '石森虹花':{bday:'1997-05-07',joined:'2015-08-21',gen:1,grad:'2020-09-30',ig:'ishimori_nijika',home:'宮城県'},
     '佐藤詩織':{bday:'1996-11-16',joined:'2015-08-21',gen:1,grad:'2020-10-13',ig:'shiori_sato_artwork',home:'東京都'},
-    '守屋茜':{bday:'1997-11-12',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'akane.moriya_official',home:'宮城県',ht:164,blood:'A',nick:'あかねん'},
-    '渡辺梨加':{bday:'1995-05-16',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'watanabe.rika.official',home:'茨城県',ht:167,blood:'O',nick:'ぺーちゃん'},
-    '渡邉理佐':{bday:'1998-07-27',joined:'2015-08-21',gen:1,grad:'2022-05-22',home:'茨城県',ht:167,blood:'O',nick:'りさ'},
-    '原田葵':{bday:'2000-05-07',joined:'2015-08-21',gen:1,grad:'2022-06-11',ig:'harada_aoi_',home:'東京都',ht:156,blood:'AB',nick:'あおい'},
-    '尾関梨香':{bday:'1997-10-07',joined:'2015-08-21',gen:1,grad:'2022-09-11',ig:'ozekirika_1007_',home:'神奈川県',ht:157,blood:'O',nick:'おぜ'},
-    '菅井友香':{bday:'1995-11-29',joined:'2015-08-21',gen:1,grad:'2022-11-09',ig:'yuuka_sugai_official',home:'東京都',ht:165,blood:'AB',nick:'ゆっかー'},
-    '土生瑞穂':{bday:'1997-07-07',joined:'2015-08-21',gen:1,grad:'2023-11-25',ig:'habuchaan',home:'東京都',ht:172,blood:'A',nick:'はぶちゃん'},
-    '小林由依':{bday:'1999-10-23',joined:'2015-08-21',gen:1,grad:'2024-02-01',ig:'_yui_kobayashi',home:'埼玉県',ht:161,blood:'A',nick:'ゆいぽん'},
-    '齋藤冬優花':{bday:'1998-02-15',joined:'2015-08-21',gen:1,grad:'2025-01-13',ig:'fuustagram215',home:'東京都',ht:158,blood:'O',nick:'ふーちゃん'},
-    '上村莉菜':{bday:'1997-01-04',joined:'2015-08-21',gen:1,grad:'2025-02-16',home:'千葉県',ht:154,blood:'O',nick:'りなちゃん'},
-    '小池美波':{bday:'1998-11-14',joined:'2015-08-21',gen:1,grad:'2025-05-30',ig:'miichan_official',home:'兵庫県',ht:159,blood:'B',nick:'みいちゃん'},
+    '守屋茜':{bday:'1997-11-12',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'akane.moriya_official',home:'宮城県',ht:164,blood:'A',nick:'あかねん',pen:['レッド','レッド']},
+    '渡辺梨加':{bday:'1995-05-16',joined:'2015-08-21',gen:1,grad:'2021-12-19',ig:'watanabe.rika.official',home:'茨城県',ht:167,blood:'O',nick:'ぺーちゃん',pen:['パステルブルー','パステルブルー']},
+    '渡邉理佐':{bday:'1998-07-27',joined:'2015-08-21',gen:1,grad:'2022-05-22',home:'茨城県',ht:167,blood:'O',nick:'りさ',pen:['ホワイト','ブルー']},
+    '原田葵':{bday:'2000-05-07',joined:'2015-08-21',gen:1,grad:'2022-06-11',ig:'harada_aoi_',home:'東京都',ht:156,blood:'AB',nick:'あおい',pen:['ホワイト','ホワイト']},
+    '尾関梨香':{bday:'1997-10-07',joined:'2015-08-21',gen:1,grad:'2022-09-11',ig:'ozekirika_1007_',home:'神奈川県',ht:157,blood:'O',nick:'おぜ',pen:['イエロー','ホワイト']},
+    '菅井友香':{bday:'1995-11-29',joined:'2015-08-21',gen:1,grad:'2022-11-09',ig:'yuuka_sugai_official',home:'東京都',ht:165,blood:'AB',nick:'ゆっかー',pen:['ホワイト','パステルブルー']},
+    '土生瑞穂':{bday:'1997-07-07',joined:'2015-08-21',gen:1,grad:'2023-11-25',ig:'habuchaan',home:'東京都',ht:172,blood:'A',nick:'はぶちゃん',pen:['ホワイト','レッド']},
+    '小林由依':{bday:'1999-10-23',joined:'2015-08-21',gen:1,grad:'2024-02-01',ig:'_yui_kobayashi',home:'埼玉県',ht:161,blood:'A',nick:'ゆいぽん',pen:['ブルー','イエロー']},
+    '齋藤冬優花':{bday:'1998-02-15',joined:'2015-08-21',gen:1,grad:'2025-01-13',ig:'fuustagram215',home:'東京都',ht:158,blood:'O',nick:'ふーちゃん',pen:['イエロー','イエロー']},
+    '上村莉菜':{bday:'1997-01-04',joined:'2015-08-21',gen:1,grad:'2025-02-16',home:'千葉県',ht:154,blood:'O',nick:'りなちゃん',pen:['サクラピンク','サクラピンク']},
+    '小池美波':{bday:'1998-11-14',joined:'2015-08-21',gen:1,grad:'2025-05-30',ig:'miichan_official',home:'兵庫県',ht:159,blood:'B',nick:'みいちゃん',pen:['サクラピンク','ホワイト']},
     // 特例 加入:2016-06-27
     '長濱ねる':{bday:'1998-09-04',joined:'2016-06-27',gen:0,grad:'2019-07-30',ig:'nerunagahama_',home:'長崎県'},
     // 2期生 加入:2018-12-10
-    '田村保乃':{bday:'1998-10-21',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'tamura.hono.official',home:'大阪府',ht:163,blood:'A',nick:'ほにょ、ほのす、ほの、保乃ちゃん、たむちゃん、たむたむ、ホノー・タムラ'},
-    '藤吉夏鈴':{bday:'2001-08-29',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'fujiyoshi.karin',home:'大阪府',ht:166.5,blood:'A',nick:'かりん'},
-    '松田里奈':{bday:'1999-10-13',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'matsudarina_official',home:'宮崎県',ht:159.5,blood:'O',nick:'りな'},
-    '森田ひかる':{bday:'2001-07-10',joined:'2018-12-10',gen:2,grad:'2020-10-14',home:'福岡県',ht:150.5,blood:'B',nick:'るんちゃん'},
-    '山﨑天':{bday:'2005-09-28',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'yamasaki.ten',home:'大阪府',ht:168.4,blood:'A',nick:'てんちゃん'},
-    '松平璃子':{bday:'1998-05-05',joined:'2018-12-10',gen:2,grad:'2021-03-14',ig:'riko_matsudaira_official',home:'東京都',ht:169,blood:'O',nick:'りこぴ'},
-    '関有美子':{bday:'1998-06-29',joined:'2018-12-10',gen:2,grad:'2023-04-30',ig:'seki_yumiko_official',home:'福岡県',ht:167,blood:'A',nick:'ゆみちゃん'},
-    '井上梨名':{bday:'2001-01-29',joined:'2018-12-10',gen:2,grad:'2026-02-28',ig:'rina_ino_',home:'兵庫県',ht:163,blood:'A',nick:'いのり'},
-    '武元唯衣':{bday:'2002-03-23',joined:'2018-12-10',gen:2,grad:'2026-05-31',ig:'takemotoyui_official',home:'滋賀県',ht:159,blood:'O',nick:'ゆい'},
+    '田村保乃':{bday:'1998-10-21',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'tamura.hono.official',home:'大阪府',ht:163,blood:'A',nick:'ほにょ、ほのす、ほの、保乃ちゃん、たむちゃん、たむたむ、ホノー・タムラ',pen:['パステルブルー','パステルブルー']},
+    '藤吉夏鈴':{bday:'2001-08-29',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'fujiyoshi.karin',home:'大阪府',ht:166.5,blood:'A',nick:'かりん',pen:['ホワイト','バイオレット']},
+    '松田里奈':{bday:'1999-10-13',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'matsudarina_official',home:'宮崎県',ht:159.5,blood:'O',nick:'りな',pen:['イエロー','グリーン']},
+    '森田ひかる':{bday:'2001-07-10',joined:'2018-12-10',gen:2,grad:'2020-10-14',home:'福岡県',ht:150.5,blood:'B',nick:'るんちゃん',pen:['レッド','ブルー']},
+    '山﨑天':{bday:'2005-09-28',joined:'2018-12-10',gen:2,grad:'2020-10-14',ig:'yamasaki.ten',home:'大阪府',ht:168.4,blood:'A',nick:'てんちゃん',pen:['ホワイト','グリーン']},
+    '松平璃子':{bday:'1998-05-05',joined:'2018-12-10',gen:2,grad:'2021-03-14',ig:'riko_matsudaira_official',home:'東京都',ht:169,blood:'O',nick:'りこぴ',pen:['パッションピンク','バイオレット']},
+    '関有美子':{bday:'1998-06-29',joined:'2018-12-10',gen:2,grad:'2023-04-30',ig:'seki_yumiko_official',home:'福岡県',ht:167,blood:'A',nick:'ゆみちゃん',pen:['ホワイト','オレンジ']},
+    '井上梨名':{bday:'2001-01-29',joined:'2018-12-10',gen:2,grad:'2026-02-28',ig:'rina_ino_',home:'兵庫県',ht:163,blood:'A',nick:'いのり',pen:['ブルー','ブルー']},
+    '武元唯衣':{bday:'2002-03-23',joined:'2018-12-10',gen:2,grad:'2026-05-31',ig:'takemotoyui_official',home:'滋賀県',ht:159,blood:'O',nick:'ゆい',pen:['パッションピンク','ブルー']},
     // 2期生 第二批（坂道研修生）加入:2020-03-02
-    '遠藤光莉':{bday:'1999-04-17',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'endohikari_official',home:'神奈川県',ht:164.5,blood:'A',nick:'ひかりん'},
-    '大園玲':{bday:'2000-04-18',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'ozonoreis2',home:'鹿児島県',ht:163,blood:'A',nick:'ぞの'},
-    '大沼晶保':{bday:'1999-10-12',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'akiho_onuma_official',home:'静岡県',ht:162,blood:'B',nick:'あきほ'},
-    '幸阪茉里乃':{bday:'2002-12-19',joined:'2020-03-02',gen:2,grad:'2020-10-14',home:'三重県',ht:154.5,blood:'O',nick:'まりの'},
-    '守屋麗奈':{bday:'2000-01-02',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'rena_moriya_official',home:'東京都',ht:154,blood:'AB',nick:'れなぁ'},
-    '増本綺良':{bday:'2002-01-12',joined:'2020-03-02',gen:2,grad:'2020-10-14',home:'兵庫県',ht:158,blood:'A',nick:'きら、どろかつ'},
+    '遠藤光莉':{bday:'1999-04-17',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'endohikari_official',home:'神奈川県',ht:164.5,blood:'A',nick:'ひかりん',pen:['パープル','パープル']},
+    '大園玲':{bday:'2000-04-18',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'ozonoreis2',home:'鹿児島県',ht:163,blood:'A',nick:'ぞの',pen:['バイオレット','バイオレット']},
+    '大沼晶保':{bday:'1999-10-12',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'akiho_onuma_official',home:'静岡県',ht:162,blood:'B',nick:'あきほ',pen:['パステルブルー','イエロー']},
+    '幸阪茉里乃':{bday:'2002-12-19',joined:'2020-03-02',gen:2,grad:'2020-10-14',home:'三重県',ht:154.5,blood:'O',nick:'まりの',pen:['パールグリーン','サクラピンク']},
+    '守屋麗奈':{bday:'2000-01-02',joined:'2020-03-02',gen:2,grad:'2020-10-14',ig:'rena_moriya_official',home:'東京都',ht:154,blood:'AB',nick:'れなぁ',pen:['ピンク','イエロー']},
+    '増本綺良':{bday:'2002-01-12',joined:'2020-03-02',gen:2,grad:'2020-10-14',home:'兵庫県',ht:158,blood:'A',nick:'きら、どろかつ',pen:['オレンジ','オレンジ']},
   },
   aoba:{}
 };
@@ -3322,6 +3329,37 @@ if(db){
 } else {
   memberOv=localOverrides(); memberOvReady=true;
 }
+// ── 應援色（ペンライトカラー）──
+// 名冊存官方日文色名；面板顯示中文名＋色塊。中文名也收進來，手動輸入時兩種寫法都認得。
+const PEN_COLORS=(()=>{
+  const t=[
+    [['ホワイト','白'],'白','#ffffff'],
+    [['ピンク'],'粉紅','#f9a8d4'],
+    [['サクラピンク'],'櫻花粉','#fbcfe8'],
+    [['パッションピンク'],'桃紅','#ec4899'],
+    [['レッド','赤'],'紅','#ef4444'],
+    [['オレンジ'],'橘','#fb923c'],
+    [['イエロー','黄色'],'黃','#facc15'],
+    [['黄緑'],'黃綠','#a3e635'],
+    [['グリーン','緑'],'綠','#22c55e'],
+    [['エメラルドグリーン'],'翡翠綠','#10b981'],
+    [['パールグリーン'],'珍珠綠','#bbf7d0'],
+    [['ターコイズ'],'土耳其藍','#2dd4bf'],
+    [['水色'],'水藍','#67e8f9'],
+    [['パステルブルー'],'粉藍','#93c5fd'],
+    [['ブルー','青'],'藍','#3b82f6'],
+    [['バイオレット'],'紫羅蘭','#8b5cf6'],
+    [['パープル','紫'],'紫','#a855f7'],
+    [['黒'],'黑','#111111'],
+  ];
+  const m={};
+  t.forEach(([ja,zh,hex])=>{ja.concat(zh).forEach(k=>{m[k]={zh,hex};});});
+  return m;
+})();
+// 「ピンク、白」「粉紅 / 白」這類輸入拆成陣列
+function parsePen(str){
+  return String(str||'').split(/[、,，\/／×]+/).map(x=>x.trim()).filter(Boolean).slice(0,3);
+}
 function getMemberInfo(g,name){
   const ov=loadMemberOverrides();
   const base=(memberDB[g]||{})[name]||{};
@@ -3344,6 +3382,7 @@ function openAddMember(){
   document.getElementById('me-name').readOnly=false;
   document.getElementById('me-bday').value='';
   document.getElementById('me-nick').value='';
+  document.getElementById('me-pen').value='';
   document.getElementById('me-home').value='';
   document.getElementById('me-ht').value='';
   document.getElementById('me-blood').value='';
@@ -3365,6 +3404,7 @@ function openMemberEdit(g,name){
   document.getElementById('me-name').readOnly=true;
   document.getElementById('me-bday').value=info.bday||'';
   document.getElementById('me-nick').value=info.nick||'';
+  document.getElementById('me-pen').value=(info.pen||[]).join('、');
   document.getElementById('me-home').value=info.home||'';
   document.getElementById('me-ht').value=info.ht||'';
   document.getElementById('me-blood').value=info.blood||'';
@@ -3384,6 +3424,7 @@ function saveMemEdit(){
   const data={
     bday:document.getElementById('me-bday').value||undefined,
     nick:document.getElementById('me-nick').value.trim()||undefined,
+    pen:parsePen(document.getElementById('me-pen').value),
     home:document.getElementById('me-home').value.trim()||undefined,
     ht:isNaN(ht)?undefined:ht,
     blood:document.getElementById('me-blood').value||undefined,
@@ -3392,11 +3433,13 @@ function saveMemEdit(){
     grad:document.getElementById('me-grad').value||undefined,
     ig:normalizeIg(document.getElementById('me-ig').value)||undefined,
   };
+  if(!data.pen.length)data.pen=undefined;
   Object.keys(data).forEach(k=>data[k]===undefined&&delete data[k]);
   // 內建名冊本身就有值時，清空欄位得寫入空值才蓋得掉（undefined 會被忽略）
   const base=(memberDB[g]||{})[name]||{};
   if(data.ig===undefined&&base.ig)data.ig='';
   if(data.nick===undefined&&base.nick)data.nick='';
+  if(data.pen===undefined&&base.pen)data.pen=[];
   if(data.home===undefined&&base.home)data.home='';
   if(data.blood===undefined&&base.blood)data.blood='';
   if(data.ht===undefined&&base.ht)data.ht=0;
@@ -3574,13 +3617,27 @@ function openMemberPanel(g,name){
     infoEl.innerHTML='';
     const infoRow=(lbl,val)=>{
       const r=document.createElement('div'); r.className='mp-row';
-      r.append(elWith('span','mp-lbl',lbl),elWith('span','mp-val',val));
+      const v=(val instanceof Node)?val:elWith('span','mp-val',val);
+      if(val instanceof Node)v.classList.add('mp-val');
+      r.append(elWith('span','mp-lbl',lbl),v);
       infoEl.appendChild(r);
     };
     if(info.nick)infoRow('暱稱',info.nick);
     infoRow('生日',fmtDate(info.bday)+(age!==null?' （'+age+'歲）':''));
     // 出身地／身高／血型目前只有現役成員有（來源是坂道成員一覽表），
     // 沒有資料的就不列，不要留一排空白
+    if(Array.isArray(info.pen)&&info.pen.length){
+      const box=document.createElement('span');
+      info.pen.forEach(c=>{
+        const k=PEN_COLORS[c];
+        const it=elWith('span','mp-pen');
+        it.title=c;
+        it.append(elWith('span','mp-sw','',k?'background:'+k.hex:'background:transparent'),
+                  document.createTextNode(k?k.zh:c));
+        box.appendChild(it);
+      });
+      infoRow('應援色',box);
+    }
     if(info.home)infoRow('出身地',info.home);
     if(info.ht)infoRow('身高',info.ht+' cm');
     if(info.blood)infoRow('血型',info.blood+' 型');

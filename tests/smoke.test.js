@@ -86,19 +86,22 @@ const S=suite('整體煙霧測試');
               r.querySelector('.mp-val').textContent);
     openMemberPanel('nogi','井上和');
     const cur=read();
+    const sw=document.querySelectorAll('#member-panel .mp-sw').length;
     // 名冊已經補齊，所以先把一位成員的這幾筆拿掉，模擬「沒有資料」的人
     const e=memberDB.nogi['岩瀬佑美子'];
-    const saved={nick:e.nick,home:e.home,ht:e.ht,blood:e.blood};
-    delete e.nick; delete e.home; delete e.ht; delete e.blood;
+    const saved={pen:e.pen,nick:e.nick,home:e.home,ht:e.ht,blood:e.blood};
+    delete e.pen; delete e.nick; delete e.home; delete e.ht; delete e.blood;
     openMemberPanel('nogi','岩瀬佑美子');
     const old=read();
     Object.assign(e,saved);
-    return {cur,old};
+    return {cur,old,sw};
   });
   S.chk('現役成員看得到出身地',
         MP.cur.some(x=>x==='出身地=神奈川県'), MP.cur.join(' / '));
   S.chk('現役成員看得到身高', MP.cur.some(x=>x==='身高=158 cm'), MP.cur.join(' / '));
   S.chk('現役成員看得到血型', MP.cur.some(x=>x==='血型=B 型'), MP.cur.join(' / '));
+  S.chk('看得到應援色（中文色名）', MP.cur.includes('應援色=白紅'), MP.cur.join(' / '));
+  S.chk('應援色有色塊', MP.sw===2, MP.sw);
   S.chk('看得到暱稱，而且排在最上面', MP.cur[0]==='暱稱=なぎちゃん、にゃぎ', MP.cur.join(' / '));
   S.chk('三列排在生日後面、入團日期前面',
         MP.cur.findIndex(x=>x.startsWith('生日'))
@@ -106,7 +109,7 @@ const S=suite('整體煙霧測試');
         &&MP.cur.findIndex(x=>x.startsWith('血型'))
           <MP.cur.findIndex(x=>x.startsWith('入團日期')), MP.cur.join(' / '));
   S.chk('沒有這些資料的人不會多出空白列',
-        !MP.old.some(x=>/^(暱稱|出身地|身高|血型)=/.test(x)), MP.old.join(' / '));
+        !MP.old.some(x=>/^(暱稱|應援色|出身地|身高|血型)=/.test(x)), MP.old.join(' / '));
 
   await b.close();
   const r=S.report();
