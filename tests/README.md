@@ -46,6 +46,7 @@ node tests/run.js admin      # 只跑檔名含 admin 的
 | `poll.test.js` | C 位預測：候選名單、下注、票數累加、開獎、歷來結果 |
 | `bet.test.js` | 玩家帳號、錢包、下注扣款、同注分彩結算 |
 | `quiz.test.js` | 冷知識測驗、五種盤口、開盤台 |
+| `birthday.test.js` | 成員讀音（面板、名冊與跨組搜尋）、生日一覽（今天／30 天內／每月，固定日期驗）|
 | `tenure.test.js` | 在籍天數排行榜：跨團區間聯集、年資換算、名次與標記 |
 | `meta.test.js` | 分享預覽（OG／Twitter Card）、favicon、robots.txt |
 | `headers.test.js` | `_headers` 的快取策略與安全標頭 |
