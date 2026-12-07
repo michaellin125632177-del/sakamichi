@@ -86,8 +86,13 @@ const S=suite('整體煙霧測試');
               r.querySelector('.mp-val').textContent);
     openMemberPanel('nogi','井上和');
     const cur=read();
-    openMemberPanel('nogi','岩瀬佑美子');     // 名冊裡沒有這三筆資料的人
+    // 名冊已經補齊，所以先把一位成員的這三筆拿掉，模擬「沒有資料」的人
+    const e=memberDB.nogi['岩瀬佑美子'];
+    const saved={home:e.home,ht:e.ht,blood:e.blood};
+    delete e.home; delete e.ht; delete e.blood;
+    openMemberPanel('nogi','岩瀬佑美子');
     const old=read();
+    Object.assign(e,saved);
     return {cur,old};
   });
   S.chk('現役成員看得到出身地',
