@@ -24,7 +24,8 @@ const S=suite('整體煙霧測試');
     'crowdPick','hitBy','settleShares','settlePoll','placeBet','registerPlayer',
     'loginPlayer','ensureWallet','idToEmail','buildQuiz','startQuiz','answerQuiz',
     'finishQuiz','buildPollList','buildPollCard','buildNewPollForm','buildHistory',
-    'buildRankTable','compositionOf','singleDate','toDoc','fromDoc'];
+    'buildRankTable','compositionOf','singleDate','toDoc','fromDoc',
+    'loadSongs','cwSongsOf','cwVisible','showCwSong','genSongList','memberMatches','birthdayPeople'];
   const missing=await p.evaluate(names=>names.filter(n=>{
     try{ return typeof eval(n)!=='function'; }catch(e){ return true; }
   }),CORE);

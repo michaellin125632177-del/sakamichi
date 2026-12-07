@@ -3,7 +3,7 @@
 //   - 頁面導覽走「網路優先」，離線時才回退到快取。避免改版後被舊快取困住。
 //   - 靜態資源（圖示、manifest、Firebase SDK）走「快取優先」並在背景更新。
 //   - Firestore 的 API 流量一律不碰，交給 Firestore 自己的離線持久化。
-const VERSION = 'v2';   // manifest 改了相對路徑，換版本號確保舊快取被清掉
+const VERSION = 'v3';   // v3：加入 songs.json，換版本號讓舊快取被清掉
 const SHELL = 'sakamichi-shell-' + VERSION;
 const RUNTIME = 'sakamichi-runtime-' + VERSION;
 
@@ -11,6 +11,7 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './songs.json',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -55,6 +56,23 @@ self.addEventListener('fetch', event => {
 
   // Firestore／其他 API：完全不介入
   if (!sameOrigin && !isCdn(url)) return;
+
+  // 收錄曲資料：跟頁面一起改版，所以也走網路優先，離線才用快取
+  if (sameOrigin && url.pathname.endsWith('/songs.json')) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(SHELL);
+          cache.put(req, fresh.clone()).catch(() => {});
+        }
+        return fresh;
+      } catch (e) {
+        return (await caches.match(req)) || Response.error();
+      }
+    })());
+    return;
+  }
 
   // 頁面導覽：網路優先，離線才用快取
   if (req.mode === 'navigate') {
