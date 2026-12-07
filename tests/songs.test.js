@@ -32,6 +32,7 @@ const S=suite('收錄曲與期別曲');
     const alt=underEntry('hinata',d);
     const under=[].concat.apply([],alt.rows);
     const front=d.rows[d.rows.length-1];
+    SONGS_EXTRA={};
     SONGS={hinata:{17:[
       {t:'テスト曲A',tr:2,r:[under.slice(0,3),front.slice(0,2)],c:[front[0]],ly:'作詞者',mu:'作曲者',ar:'編曲者'},
       {t:'テスト期別曲',tr:3,gen:'4期生',m:under.slice(0,4)},
@@ -114,14 +115,33 @@ const S=suite('收錄曲與期別曲');
     const h=read();
     document.getElementById('gsg-group').value='sakura'; refreshGenSongs();
     const s=read();
+    // 收在專輯裡的期別曲（沒有對應單曲）也要列出來
+    SONGS_EXTRA={hinata:[{t:'專輯期別曲',gen:'1期生',date:'2020-09-23',work:'ひなたざか',m:['佐々木久美','加藤史帆'],c:['加藤史帆']}]};
     document.getElementById('gsg-group').value='hinata'; refreshGenSongs();
-    document.querySelector('#gsg-list .bd-item[title]').click();
-    return {h,s,closed:!document.getElementById('genSongModal').classList.contains('open')};
+    const h2=read();
+    const album=[...document.querySelectorAll('#gsg-list .gsg-item')].find(i=>i.textContent.includes('專輯期別曲'));
+    const albumSub=album.querySelector('.gsg-sub').textContent;
+    const albumGo=!!album.querySelector('.gsg-go');
+    album.click();
+    const chips=[...album.querySelectorAll('.gsg-chip')].map(c=>c.textContent);
+    const opened=album.querySelector('.gsg-det').style.display!=='none';
+    const item=[...document.querySelectorAll('#gsg-list .gsg-item')].find(i=>i.textContent.includes('テスト期別曲'));
+    item.click();
+    const stillOpen=document.getElementById('genSongModal').classList.contains('open');
+    item.querySelector('.gsg-go').click();
+    SONGS_EXTRA={};
+    return {h,s,h2,albumSub,albumGo,chips,opened,stillOpen,
+      closed:!document.getElementById('genSongModal').classList.contains('open')};
   });
   S.chk('期別曲依期別分段', Q.h.sec.join('/')==='1期生（1 首）/4期生（1 首）', Q.h.sec.join(' / '));
   S.chk('けやき坂時期的期別曲算日向坂', Q.h.items.includes('ひらがな期別'), Q.h.items.join(','));
   S.chk('けやき坂的期別曲不會跑到櫻坂', !Q.s.items.includes('ひらがな期別'), Q.s.items.join(','));
-  S.chk('點期別曲會關掉視窗跳過去', Q.closed);
+  S.chk('收在專輯裡的期別曲也列出來', Q.h2.items.includes('專輯期別曲')&&Q.h2.sec[0]==='1期生（2 首）', Q.h2.sec.join(' / '));
+  S.chk('專輯曲標出專輯名', Q.albumSub.startsWith('專輯〈ひなたざか〉')&&Q.albumSub.includes('★ 加藤史帆'), Q.albumSub);
+  S.chk('專輯曲沒有跳轉按鈕', !Q.albumGo);
+  S.chk('點曲名展開參加成員，center 標星號', Q.opened&&Q.chips.join(',')==='佐々木久美,★ 加藤史帆', Q.chips.join(','));
+  S.chk('點曲名只展開、不會關掉視窗', Q.stillOpen);
+  S.chk('按「看站位」才關掉視窗跳過去', Q.closed);
 
   // ── A4：成員的參加曲數 ──
   const M=await p.evaluate(()=>{
