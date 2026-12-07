@@ -47,6 +47,7 @@ node tests/run.js admin      # 只跑檔名含 admin 的
 | `bet.test.js` | 玩家帳號、錢包、下注扣款、同注分彩結算 |
 | `quiz.test.js` | 冷知識測驗、五種盤口、開盤台 |
 | `songs.test.js` | 收錄曲：`songs.json` 載得進來、卡片選單列出 c/w 曲、Under 曲不重複、期別曲一覽、跨組搜尋 c/w 曲名 |
+| `map.test.js` | 出身地地圖：48 格、人數加總、同人不重算、點格子列成員、海外、篩選 |
 | `birthday.test.js` | 成員讀音（面板、名冊與跨組搜尋）、生日一覽（今天／30 天內／每月，固定日期驗）|
 | `tenure.test.js` | 在籍天數排行榜：跨團區間聯集、年資換算、名次與標記 |
 | `meta.test.js` | 分享預覽（OG／Twitter Card）、favicon、robots.txt |
