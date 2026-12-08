@@ -114,6 +114,44 @@ const S=suite('冷知識測驗與開盤台');
   S.chk('年齡題的正解真的最年長／最年輕，且跟第二名差半年以上', K.ageOk);
   S.chk('同期題的干擾選項都不同期', K.sameGenDistract);
 
+  // ── 暱稱題（不要太難：只考現役、只用第一個暱稱、不會有兩個答案都說得通）──
+  const N=await p.evaluate(()=>{
+    const qs=[];
+    for(let i=0;i<300;i++){const g=pick(['nogi','hinata','sakura']);const q=QUIZ_MAKERS[0](g);if(q)qs.push([g,q]);}
+    const who=[],what=[],bad=[];
+    qs.forEach(([g,q])=>{
+      const all=getAllMembers(g);
+      let m=/^「(.+)」是哪一位 .+ 成員的暱稱？$/.exec(q.q);
+      if(m){who.push(q);
+        const nick=m[1], a=all[q.answer];
+        if(!a||a.grad)bad.push('不是現役：'+q.answer);
+        if(nickList(a)[0]!==nick)bad.push('不是第一個暱稱：'+q.q);
+        q.options.filter(o=>o!==q.answer).forEach(o=>{
+          if(!all[o]||all[o].grad)bad.push('干擾不是現役：'+o);
+          if(nickTouches(o,all[o],nick))bad.push('干擾也說得通：'+nick+'→'+o);});
+        return;}
+      m=/^(.+) 的暱稱是哪一個？$/.exec(q.q);
+      if(m){what.push(q);
+        const n=m[1], a=all[n];
+        if(!a||a.grad)bad.push('不是現役：'+n);
+        if(nickList(a)[0]!==q.answer)bad.push('不是第一個暱稱：'+q.q);
+        q.options.filter(o=>o!==q.answer).forEach(o=>{
+          if(nickTouches(n,a,o))bad.push('干擾也說得通：'+n+'→'+o);});
+        return;}
+      bad.push('題目格式不對：'+q.q);
+    });
+    const four=qs.every(([,q])=>q.options.length===4&&new Set(q.options).size===4&&q.options.includes(q.answer));
+    // 出到考卷裡
+    let inQuiz=0; for(let i=0;i<40;i++)inQuiz+=buildQuiz().filter(q=>/暱稱/.test(q.q)).length;
+    return {n:qs.length,who:who.length,what:what.length,bad:bad.slice(0,5),four,inQuiz,
+      sample:[who[0]&&who[0].q,what[0]&&what[0].q]};
+  });
+  S.chk('暱稱題出得出來', N.n>250, N.n+' 題');
+  S.chk('兩種問法都會出', N.who>0&&N.what>0, '問人 '+N.who+'、問暱稱 '+N.what+'　例：'+N.sample.join(' / '));
+  S.chk('暱稱題四個選項不重複、正解在裡面', N.four);
+  S.chk('只考現役、只用第一個暱稱、沒有第二個說得通的答案', N.bad.length===0, N.bad.join(' / '));
+  S.chk('考卷裡會抽到暱稱題', N.inQuiz>0, N.inQuiz);
+
   // ── 出身地與身高（資料來自現役成員名冊）──
   const H=await p.evaluate(()=>{
     const all=[];
