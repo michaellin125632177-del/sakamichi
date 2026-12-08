@@ -1895,8 +1895,38 @@ function mkYearQ(q,answer,pool){
   }
   return null;
 }
+// ── 暱稱題用 ──
+function nickList(info){return String((info&&info.nick)||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean);}
+// 這個人跟某個暱稱「沾得上邊」：名字、讀音或任何一個暱稱互相包含。
+// 干擾選項沾上邊會變成兩個答案都說得通（「ひなの」vs 上村ひなの），所以要排掉。
+function nickTouches(name,info,nick){
+  const k=toHira(nick);
+  const hay=[name,toHira((info&&info.kana)||'')].concat(nickList(info).map(toHira));
+  return hay.some(h=>h&&(h.includes(k)||k.includes(h)));
+}
 // 題型全部從現成資料推導，不另外維護題庫
 const QUIZ_MAKERS=[
+  // 暱稱。為了不要太難：只考現役、只用第一個暱稱（通常是最常被叫的），
+  // 太長的不考；兩種問法隨機出。
+  g=>{const all=getAllMembers(g);
+    const names=Object.keys(all).filter(n=>!all[n].grad&&nickList(all[n]).length);
+    const first=n=>nickList(all[n])[0];
+    const ok=names.filter(n=>first(n).length<=8);
+    if(ok.length<4)return null;
+    const n=pick(ok), nick=first(n);
+    if(Math.random()<0.5){
+      // 「なぎちゃん」是誰？——干擾選項不能跟這個暱稱沾上邊
+      const others=names.filter(x=>x!==n&&!nickTouches(x,all[x],nick));
+      if(others.length<3)return null;
+      return {q:'「'+nick+'」是哪一位 '+(GROUP_NAME[g]||g)+' 成員的暱稱？',
+        answer:n, options:shuffle([n,...distract(others,'',3)])};
+    }
+    // 井上和 的暱稱是？——干擾的暱稱不能跟本人沾上邊，彼此也不能重複
+    const pool=[...new Set(ok.filter(x=>x!==n).map(first))]
+      .filter(k=>!nickTouches(n,all[n],k));
+    const wrong=distract(pool,nick,3);
+    if(wrong.length<3)return null;
+    return {q:n+' 的暱稱是哪一個？', answer:nick, options:shuffle([nick,...wrong])};},
   // 表題曲的 center。一定要列出日文曲名——只給編號沒有人猜得到。
   g=>{const d=pick(getData(g).filter(x=>(x.center||[]).length===1&&x.title));
     if(!d)return null;
