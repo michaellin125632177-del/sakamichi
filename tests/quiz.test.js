@@ -152,6 +152,35 @@ const S=suite('冷知識測驗與開盤台');
   S.chk('只考現役、只用第一個暱稱、沒有第二個說得通的答案', N.bad.length===0, N.bad.join(' / '));
   S.chk('考卷裡會抽到暱稱題', N.inQuiz>0, N.inQuiz);
 
+  // ── 出題比例：暱稱 2～3 題、身高／出身地壓低 ──
+  const W=await p.evaluate(()=>{
+    const low=QUIZ_MAKERS.filter(f=>quizWeight(f)<1).map(f=>{
+      const g='nogi'; let q=null; for(let i=0;i<30&&!q;i++)q=f(g); return q?q.q:'(null)';});
+    let nickBad=0, n=0, ht=0, home=0, center=0, gen=0;
+    const R=200;
+    for(let i=0;i<R;i++){
+      const qs=buildQuiz(); n+=qs.length;
+      const k=qs.filter(q=>/暱稱/.test(q.q)).length;
+      if(k<2||k>3)nickBad++;
+      ht+=qs.filter(q=>/身高最高/.test(q.q)).length;
+      home+=qs.filter(q=>/出身地|同一個都道府縣/.test(q.q)).length;
+      center+=qs.filter(q=>/的 center 是誰/.test(q.q)).length;
+      gen+=qs.filter(q=>/第幾期/.test(q.q)).length;
+    }
+    const first2=(()=>{let c=0;for(let i=0;i<100;i++){const qs=buildQuiz();
+      if(/暱稱/.test(qs[0].q)&&/暱稱/.test(qs[1].q))c++;}return c;})();
+    return {low,nickBad,n,ht,home,center,gen,R,first2};
+  });
+  S.chk('壓低權重的剛好是身高、出身地、同鄉三種', W.low.length===3
+        &&W.low.some(q=>/身高最高/.test(q))&&W.low.some(q=>/的出身地是哪裡/.test(q))
+        &&W.low.some(q=>/同一個都道府縣/.test(q)), W.low.join(' / '));
+  S.chk('每份考卷暱稱題 2～3 題', W.nickBad===0, W.nickBad+' 份不符');
+  S.chk('每份還是 10 題', W.n===W.R*10, W.n);
+  // 一般題型（期別）一份約 0.7 題；壓低的應該明顯比較少
+  S.chk('身高題比一般題型少', W.ht/W.R<0.45&&W.ht<W.gen, '身高 '+W.ht+'、期別 '+W.gen+'（'+W.R+' 份）');
+  S.chk('出身地類比一般題型兩種加起來少', W.home<W.gen+W.center, '出身地類 '+W.home+'、期別＋center '+(W.gen+W.center));
+  S.chk('暱稱題不會總是排在最前面', W.first2<30, W.first2+' / 100');
+
   // ── 出身地與身高（資料來自現役成員名冊）──
   const H=await p.evaluate(()=>{
     const all=[];
