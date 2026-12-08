@@ -2042,17 +2042,39 @@ const QUIZ_MAKERS=[
     }
     return null;}
 ];
+// ── 出題比例 ──
+// 暱稱題每份固定 2～3 題（站長要求）；其他題型照權重抽。
+// 身高、出身地、同鄉題比較冷門，權重壓低到約三分之一。
+const QUIZ_NICK=[2,3];
+const QUIZ_NICK_MAKER=QUIZ_MAKERS[0];
+const QUIZ_LOW=0.35;
+// 用到身高（.ht）或出身地（.home）資料的題型就是要壓低的那幾種：
+// 出身地、哪兩位同鄉、誰最高。測試會確認剛好是這 3 種。
+function quizWeight(fn){
+  return /\.ht\b|\.home\b/.test(String(fn))?QUIZ_LOW:1;
+}
+function pickWeighted(list,wf){
+  const ws=list.map(wf), sum=ws.reduce((a,b)=>a+b,0);
+  let r=Math.random()*sum;
+  for(let i=0;i<list.length;i++){r-=ws[i];if(r<0)return list[i];}
+  return list[list.length-1];
+}
 function buildQuiz(){
   const groups=ALL_GROUPS.filter(g=>getData(g).length>=6);
   const qs=[], seen=new Set();
+  const add=q=>{if(!q||seen.has(q.q))return false;seen.add(q.q);qs.push(q);return true;};
+  // 先出暱稱題
+  const nickN=pick(QUIZ_NICK);
   let guard=0;
+  while(qs.length<nickN&&guard++<60){const g=pick(groups);if(!g)break;add(QUIZ_NICK_MAKER(g));}
+  // 其他題型照權重補滿
+  const rest=QUIZ_MAKERS.filter(f=>f!==QUIZ_NICK_MAKER);
+  guard=0;
   while(qs.length<QUIZ_N&&guard++<300){
     const g=pick(groups); if(!g)break;
-    const q=pick(QUIZ_MAKERS)(g);
-    if(!q||seen.has(q.q))continue;
-    seen.add(q.q); qs.push(q);
+    add(pickWeighted(rest,quizWeight)(g));
   }
-  return qs;
+  return shuffle(qs);   // 暱稱題不要都擠在前面
 }
 function startQuiz(){
   quizState={qs:buildQuiz(),answers:{},done:false,score:0};
